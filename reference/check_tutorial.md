@@ -169,7 +169,7 @@ house style that a tutorial can violate and still work:
 
 ``` r
 qmd <- create_tutorial("checked", dir = tempfile(), open = FALSE)
-#> Created tutorial: /tmp/RtmpconCn7/file1a324638d8d1/checked/checked.qmd
+#> Created tutorial: /tmp/RtmpzAHmq6/file1d9525c076dc/checked/checked.qmd
 check_tutorial(qmd)
 
 # Break the template, then see the problems instead of an error.

@@ -163,7 +163,7 @@ the tutorial.
 
 The last section is the *Summary*. It starts with the same overview with
 which the Introduction began, but in the past tense. It then has a
-couple exercises which finish up the tutorial by using
+couple of exercises which finish up the tutorial by using
 `quarto publish gh-pages analysis.qmd` to create a webpage featuring the
 cool plots which the student has created. The URL for this new webpage
 is usually the answer to the last exercise in Summary, thereby
