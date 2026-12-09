@@ -1,4 +1,4 @@
-# learnr2 (development version)
+# learnr2 0.2.0
 
 ## Breaking changes
 
