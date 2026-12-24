@@ -220,8 +220,8 @@ Every label and message learnr2 itself puts on the page – these buttons,
 document's language, Quarto's `lang:` YAML key (`lang: fr`), which also
 translates Quarto's own table of contents and code-copy tooltip. A label
 passed explicitly to this function is used as given, in any language.
-learnr2 ships English and French; a `lang:` with no translation falls
-back to English, and
+learnr2 ships English, French and Spanish; a `lang:` with no translation
+falls back to English, and
 [`check_tutorial()`](https://ppbds.github.io/learnr2/reference/check_tutorial.md)
 says so. To reword single strings, or to see the list of them, see
 [`tutorial_options()`](https://ppbds.github.io/learnr2/reference/tutorial_options.md);

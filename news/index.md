@@ -2,6 +2,9 @@
 
 ## learnr2 (development version)
 
+- Spanish translation of the interface (`lang: es`), contributed by
+  [@ganthonyr19](https://github.com/ganthonyr19)
+  ([\#9](https://github.com/PPBDS/learnr2/issues/9)).
 - The vignette “Tutorials in the Age of AI” has moved out of the
   package, to `philosophy.md` in the making-tutorials repository
   <https://github.com/learnr2-tutorials/making-tutorials>, beside the
