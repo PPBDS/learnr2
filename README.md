@@ -75,7 +75,7 @@ copied alongside it, so it renders out of the box with Quarto or
   downloaded JSON file with every answer filled in, so they can fix one
   and download again.
 - **Translated interface** — set Quarto's `lang:` key and every button
-  and message follows (English and French so far; translations welcome,
+  and message follows (English, French and Spanish so far; translations welcome,
   see the "Language" section of the "Translating learnr Tutorials"
   vignette).
 

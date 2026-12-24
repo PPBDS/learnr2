@@ -27,6 +27,7 @@ test_that("available_languages() lists English first, then the shipped translati
   langs <- learnr2:::available_languages()
   expect_identical(langs[1], "en")
   expect_true("fr" %in% langs)
+  expect_true("es" %in% langs)
 })
 
 test_that("resolve_lang() falls back from a regional tag to its language, then to English", {
