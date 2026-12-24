@@ -1,6 +1,8 @@
 # Changelog
 
-## learnr2 (development version)
+## learnr2 0.2.0
+
+CRAN release: 2026-12-10
 
 ### Breaking changes
 
