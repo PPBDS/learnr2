@@ -11,25 +11,27 @@ CI and CRAN submissions. Each rule here carries a line or two on the failure
 that taught it; keep that when editing, because it is what stops a rule from
 being "simplified" away.
 
-## Writing or translating a tutorial? Read the vignettes
+## Writing or translating a tutorial? Read the vignette
 
-Tutorial-authoring guidance lives in the package vignettes, which ship to
+The mechanics of a tutorial live in the package vignette, which ships to
 CRAN and the pkgdown site, so authors in content packages
-(`ims.tutorials`, `primer.tutorials`, ...) get them too:
+(`openintro.modern`, `walker.census`, ...) get it too:
 
-- `vignettes/ai.qmd`, "Tutorials in the Age of AI": what a tutorial is for
-  and how it teaches. The learnr2 edition of the
-  [tutorial.helpers essay](https://ppbds.github.io/tutorial.helpers/articles/ai.html)
-  of the same name, copied verbatim at upstream commit `da79904`
-  (2026-07-23) and then adapted. When the upstream essay changes, port the
-  change.
 - `vignettes/translating.qmd`, "Translating learnr Tutorials": the
   mechanics reference. Learnr-to-learnr2 mapping, YAML, labels, `echo`,
   exercise cells, hints, grading, question types, packages, the
   "page needs nothing installed" rule, checking.
 
-Read both before authoring tutorial content in this repo. When a rule about
-tutorial *content* changes, change it in the vignette, not here. Also see
+How a tutorial should teach is not this package's business. That essay,
+"Tutorials in the Age of AI", once `vignettes/ai.qmd`, now lives in
+[making-tutorials](https://github.com/learnr2-tutorials/making-tutorials) as
+`philosophy.md`, beside the guide built on it. `vignettes/articles/ai.qmd` is
+a website-only stub that keeps the old `articles/ai.html` address pointing
+there; `vignettes/articles` is build-ignored.
+
+Read it before authoring tutorial content in this repo. When a rule about
+the file format changes, change it in the vignette, not here. A rule about
+how tutorials teach belongs in making-tutorials. Also see
 `inst/tutorials/hello-learnr2/hello-learnr2.qmd`, the feature tour, and
 `inst/templates/tutorial.qmd`, what `create_tutorial()` scaffolds.
 

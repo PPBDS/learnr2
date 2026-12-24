@@ -1,3 +1,12 @@
+# learnr2 (development version)
+
+* The vignette "Tutorials in the Age of AI" has moved out of the package, to
+  `philosophy.md` in the making-tutorials repository
+  <https://github.com/learnr2-tutorials/making-tutorials>, beside the guide
+  built on it. How a tutorial should teach is not the package's business.
+  "Translating learnr Tutorials" remains the reference for the file format,
+  and a website-only page at the old address points to the essay's new home.
+
 # learnr2 0.2.0
 
 ## Breaking changes

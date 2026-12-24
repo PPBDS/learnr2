@@ -7,7 +7,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-This vignette is the mechanics reference for **learnr2** tutorials. It covers how a classic [**learnr**](https://rstudio.github.io/learnr/) or [**tutorial.helpers**](https://ppbds.github.io/tutorial.helpers/) tutorial turns into a **learnr2** one, and the rules every **learnr2** tutorial follows whether it was translated or written fresh. It assumes you have read [Tutorials in the Age of AI](ai.html), which covers what a tutorial is *for* and how it should teach. This one covers how the file is put together so that it renders and runs.
+This vignette is the mechanics reference for **learnr2** tutorials. It covers how a classic [**learnr**](https://rstudio.github.io/learnr/) or [**tutorial.helpers**](https://ppbds.github.io/tutorial.helpers/) tutorial turns into a **learnr2** one, and the rules every **learnr2** tutorial follows whether it was translated or written fresh. It covers how the file is put together so that it renders and runs. For what a tutorial is *for* and how it should teach, see the essay [*Tutorials in the Age of AI*](https://github.com/learnr2-tutorials/making-tutorials/blob/main/philosophy.md).
 
 The single most important difference is that a **learnr2** tutorial needs nothing installed to view. There is no Shiny app and no R server. A tutorial renders once to a static HTML page, and its code cells run in the reader's browser via WebR. Most of the rules below follow from that.
 
