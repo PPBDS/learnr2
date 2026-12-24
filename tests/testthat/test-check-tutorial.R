@@ -504,10 +504,12 @@ test_that("language is a warning-level check: a `lang:` with no translation is r
   expect_identical(res$check, "language")
   expect_identical(res$severity, "warning")
   expect_match(res$message, "`lang: xx` has no learnr2 translation")
-  expect_match(res$message, "available: en, fr")
+  expect_match(res$message, "available: en, es, fr")
   # Shipped languages, regional variants of them, and English pass.
   expect_equal(nrow(check_tutorial(write_qmd(replacing("^toc: true$", "lang: fr")), error = FALSE)), 0)
   expect_equal(nrow(check_tutorial(write_qmd(replacing("^toc: true$", "lang: fr-CA")), error = FALSE)), 0)
+  expect_equal(nrow(check_tutorial(write_qmd(replacing("^toc: true$", "lang: es")), error = FALSE)), 0)
+  expect_equal(nrow(check_tutorial(write_qmd(replacing("^toc: true$", "lang: es-PE")), error = FALSE)), 0)
   expect_equal(nrow(check_tutorial(write_qmd(replacing("^toc: true$", "lang: en-GB")), error = FALSE)), 0)
 })
 
