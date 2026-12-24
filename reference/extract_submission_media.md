@@ -49,7 +49,7 @@ writeLines(paste0(
   jsonlite::base64_enc(charToRaw("not really an image")), '"}]}'
 ), answers)
 files <- extract_submission_media(answers, dir = tempfile())
-#> Wrote 1 file(s) to '/tmp/RtmpXcXPVR/file19035789d545': plot-1.webp
+#> Wrote 1 file(s) to '/tmp/RtmpYe2ihZ/file191a5c59f179': plot-1.webp
 basename(files)
 #> [1] "plot-1.webp"
 ```

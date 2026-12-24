@@ -2,9 +2,9 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
-  ai: ai.html
+  articles/ai: ai.html
   translating: translating.html
-last_built: 2026-12-24T23:22Z
+last_built: 2026-12-24T23:24Z
 urls:
   reference: https://ppbds.github.io/learnr2/reference
   article: https://ppbds.github.io/learnr2/articles

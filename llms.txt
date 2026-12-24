@@ -94,10 +94,11 @@ Content packages test every tutorial they ship with one call,
 each tutorial and checks the rendered page.
 
 See the bundled `hello-learnr2` tutorial and the reference index for
-details. Two vignettes cover writing tutorials: “Tutorials in the Age of
-AI” on how a tutorial should teach, and “Translating learnr Tutorials”
-on how one is put together, including converting an existing learnr
-tutorial.
+details. The vignette “Translating learnr Tutorials” covers how a
+tutorial is put together, including converting an existing learnr
+tutorial. For one approach to how a tutorial should teach, see the essay
+[*Tutorials in the Age of
+AI*](https://github.com/learnr2-tutorials/making-tutorials/blob/main/philosophy.md).
 
 # Package index
 
