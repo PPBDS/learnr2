@@ -175,7 +175,7 @@ buttons, "Continue", "Start Over", the feedback and notes -- follows the
 document's language, Quarto's \verb{lang:} YAML key (\code{lang: fr}), which also
 translates Quarto's own table of contents and code-copy tooltip. A label
 passed explicitly to this function is used as given, in any language.
-learnr2 ships English and French; a \verb{lang:} with no translation falls
+learnr2 ships English, French and Spanish; a \verb{lang:} with no translation falls
 back to English, and \code{check_tutorial()} says so. To reword single
 strings, or to see the list of them, see \code{\link[=tutorial_options]{tutorial_options()}}; to add a
 language, see the "Language" section of \code{vignette("translating")}.

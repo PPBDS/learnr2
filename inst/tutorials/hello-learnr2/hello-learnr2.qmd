@@ -609,9 +609,9 @@ gets a French table of contents from Quarto and French buttons from
 buttons and the **Exercise** captions of the code cells relabelled too. The prose is the author's, in
 whatever language they write it.
 
-**learnr2** ships English and French. A language it has no translation for
-falls back to English, and `check_tutorial()` warns about it. To reword
-single strings, pass `language` to `tutorial_options()`:
+**learnr2** ships English, French and Spanish. A language it has no
+translation for falls back to English, and `check_tutorial()` warns about
+it. To reword single strings, pass `language` to `tutorial_options()`:
 
 ```r
 learnr2::tutorial_options(language = list(continue = "Next"))

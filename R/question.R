@@ -168,7 +168,7 @@ print.learnr2_answer <- function(x, ...) {
 #' document's language, Quarto's `lang:` YAML key (`lang: fr`), which also
 #' translates Quarto's own table of contents and code-copy tooltip. A label
 #' passed explicitly to this function is used as given, in any language.
-#' learnr2 ships English and French; a `lang:` with no translation falls
+#' learnr2 ships English, French and Spanish; a `lang:` with no translation falls
 #' back to English, and `check_tutorial()` says so. To reword single
 #' strings, or to see the list of them, see [tutorial_options()]; to add a
 #' language, see the "Language" section of `vignette("translating")`.
