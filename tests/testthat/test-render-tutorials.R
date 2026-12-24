@@ -35,6 +35,17 @@ test_that("tutorial_identity() reads the package from a source tree or an instal
   expect_null(learnr2:::tutorial_identity(fs::path(root, "nopkg", "tutorials", "demo"))$package)
 })
 
+test_that("with_tutorial_env() hands the student_info option to the render as LEARNR2_STUDENT_INFO", {
+  withr::local_envvar(LEARNR2_STUDENT_INFO = NA)
+  withr::local_options(learnr2.student_info = c("name", "email", "id"))
+  seen <- learnr2:::with_tutorial_env(list(), Sys.getenv("LEARNR2_STUDENT_INFO"))
+  expect_identical(seen, "name,email,id")
+  expect_identical(Sys.getenv("LEARNR2_STUDENT_INFO", unset = "<unset>"), "<unset>")
+  # Nothing set: the variable is set empty so an outer value cannot leak in.
+  withr::local_options(learnr2.student_info = NULL)
+  expect_identical(learnr2:::with_tutorial_env(list(), Sys.getenv("LEARNR2_STUDENT_INFO", unset = "<unset>")), "")
+})
+
 test_that("with_tutorial_env() sets the identity for the render and restores the environment", {
   withr::local_envvar(LEARNR2_TUTORIAL_PACKAGE = "before", LEARNR2_TUTORIAL_VERSION = NA,
                       LEARNR2_TUTORIAL_NAME = NA)

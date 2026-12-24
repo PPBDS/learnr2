@@ -44,9 +44,11 @@
 #' tutorial changes between one launch and the next. So the render is
 #' cached: alongside the HTML in `output_dir/<package>/<name>/`, a stamp
 #' file records the learnr2 version and a fingerprint of every file in the
-#' installed tutorial directory. On the next launch, if both still match,
-#' the cached HTML is served at once. Reinstalling the tutorial's package
-#' or upgrading learnr2 invalidates the cache; so does `refresh = TRUE`.
+#' installed tutorial directory, and the instructor's choice of
+#' [student_info()] fields (`LEARNR2_STUDENT_INFO`). On the next launch, if
+#' all three still match, the cached HTML is served at once. Reinstalling
+#' the tutorial's package, upgrading learnr2 or changing the fields
+#' invalidates the cache; so does `refresh = TRUE`.
 #' Before any re-render the old copy is deleted, so files a previous
 #' version of the tutorial had and the current one does not cannot linger.
 #'
@@ -320,6 +322,7 @@ write_stamp <- function(work_dir, tutorial, fingerprint, html) {
     title = if (is.null(tutorial$title) || is.na(tutorial$title)) tutorial$name else tutorial$title,
     learnr2_version = learnr2_version_string(),
     fingerprint = fingerprint,
+    student_info = student_info_setting(),
     rendered_at = format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"),
     html = as.character(html)
   )
@@ -332,7 +335,8 @@ write_stamp <- function(work_dir, tutorial, fingerprint, html) {
 render_is_current <- function(stamp, fingerprint) {
   !is.null(stamp) &&
     identical(stamp$learnr2_version, learnr2_version_string()) &&
-    identical(stamp$fingerprint, fingerprint)
+    identical(stamp$fingerprint, fingerprint) &&
+    identical(stamp$student_info %||% "", student_info_setting())
 }
 
 # ---------------------------------------------------------------------------

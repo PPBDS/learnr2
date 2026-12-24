@@ -6,29 +6,32 @@
 \usage{
 student_info(
   fields = NULL,
-  required = intersect(c("name", "email"), names(fields) \%||\% default_info_fields),
+  required = NULL,
   id = "student-info",
   submit_button = NULL,
   edit_button = NULL
 )
 }
 \arguments{
-\item{fields}{A named character vector of field key/label pairs to
-collect, e.g. \code{c(name = "Full name:", section = "Section:")}. \code{NULL},
-the default, gives the three fields of 'tutorial.helpers''s
-\code{info_section.Rmd} -- \code{name}, \code{email} and an optional \code{id} -- labelled
-in the page language (see the "Language" section of \code{\link[=question]{question()}}).
-A field named \code{"email"} is additionally checked for an \code{"@"}
-character, regardless of whether it is \code{required}.}
+\item{fields}{Which fields to collect. \code{NULL}, the default, means
+whatever the instructor asked for through \code{LEARNR2_STUDENT_INFO} (see
+"Choosing the fields" below), else \code{name} and \code{email}. A bare
+character vector of the built-in keys, \code{c("name", "email", "id")} or
+any subset in any order, labels them in the page language (see the
+"Language" section of \code{\link[=question]{question()}}). A named vector supplies labels,
+e.g. \code{c(name = "Full name:", section = "Section:")}, which is the only
+way to add a field outside the built-in three; the two forms mix, so
+\code{c("name", "email", section = "Section:")} keeps the translated labels
+for the first two. A field named \code{"email"} is additionally checked for
+an \code{"@"} character, regardless of whether it is \code{required}.}
 
 \item{required}{Character vector of keys (from \code{fields}) the reader must
-fill in. Defaults to whichever of \code{"name"} and \code{"email"} are actually
-present in \code{fields}, so ID is optional by default and supplying custom
-\code{fields} does not require also supplying \code{required}. A required field
-left blank, or an \code{"email"} field missing an \code{"@"}, is flagged inline
-(on blur, and again when the button is clicked) and the form can't
-be submitted until it's fixed. Passing a key that is not in \code{fields}
-is an error.}
+fill in. \code{NULL}, the default, means whichever of \code{"name"} and \code{"email"}
+are present, so an \code{id} is optional unless listed here. A required
+field left blank, or an \code{"email"} field missing an \code{"@"}, is flagged
+inline (on blur, and again when the button is clicked) and the form
+can't be submitted until it's fixed. Passing a key that is not in
+\code{fields} is an error.}
 
 \item{id}{Stable identifier used to key the saved values in
 \code{localStorage}. Defaults to \code{"student-info"}; change it if a single
@@ -46,8 +49,8 @@ A \code{learnr2_info} object, printed as an interactive HTML form.
 }
 \description{
 Adds a small, ungraded form for the reader to fill in identifying
-information before starting a tutorial: name and email required, an ID
-optional, by default. Unlike \code{\link[=question]{question()}}, nothing here is graded and
+information before starting a tutorial: by default a name and an email
+address, both required. Unlike \code{\link[=question]{question()}}, nothing here is graded and
 there is no model answer to reveal.
 }
 \details{
@@ -63,7 +66,34 @@ last submitted entry, and is blocked until the form is submitted. A
 \code{"reflection_editable"} \code{\link[=question]{question()}} works the same way. Pair with
 \code{\link[=download_answers_button]{download_answers_button()}} so a reader can turn their work in.
 }
+\section{Choosing the fields}{
+
+Most tutorials call \code{student_info()} with no arguments and let the
+instructor decide. The author of a tutorial in a content package rarely
+knows which course will use it, and instructors differ: some want only a
+name and an email address, others also want a student ID. So when
+\code{fields} is \code{NULL} the form reads the environment variable
+\code{LEARNR2_STUDENT_INFO}, a comma-separated list of the built-in keys such
+as \verb{name,email,id}, and falls back to \verb{name,email}. An instructor who
+runs a class through GitHub Codespaces sets it once in
+\code{devcontainer.json}:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{"containerEnv": \{ "LEARNR2_STUDENT_INFO": "name,email,id" \}
+}\if{html}{\out{</div>}}
+
+and every tutorial of every package then asks for an ID. The R option
+\code{learnr2.student_info} (a character vector of keys) does the same for a
+session that calls \code{\link[=run_tutorial]{run_tutorial()}}; it is passed on to the Quarto
+render as the environment variable, which wins where both are set. A
+change to either re-renders the tutorial on its next launch. The
+variable is read when the tutorial is rendered, so a copy published to
+a website shows the default unless its author pinned \code{fields}. A key
+outside the built-in three is an error, so a mistyped setting is caught
+at the first render rather than silently dropping a field.
+}
+
 \examples{
 student_info()
+student_info(c("name", "email", "id"))
 student_info(fields = c(name = "Full name:", section = "Section:"), required = "name")
 }

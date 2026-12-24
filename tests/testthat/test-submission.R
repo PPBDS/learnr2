@@ -2,15 +2,60 @@
 # so a check run without Suggests (CRAN's noSuggests) passes.
 testthat::skip_if_not_installed("withr")
 
-test_that("student_info() builds the default name/email/id fields", {
+test_that("student_info() asks for name and email by default", {
+  withr::local_envvar(LEARNR2_STUDENT_INFO = NA)
+  withr::local_options(learnr2.student_info = NULL)
   info <- student_info()
   expect_s3_class(info, "learnr2_info")
   expect_equal(info$payload$id, "learnr2-info-student-info")
-  expect_length(info$payload$fields, 3)
-  expect_equal(info$payload$fields[[1]]$key, "name")
-  # Default fields have no label: quiz.js labels them in the page language.
+  expect_equal(vapply(info$payload$fields, function(f) f$key, ""), c("name", "email"))
+  # Built-in fields have no label: quiz.js labels them in the page language.
   expect_null(info$payload$fields[[1]]$label)
   expect_equal(learnr2:::tutorial_string("field_name", "en"), "Name:")
+})
+
+test_that("student_info() takes bare built-in keys, in any order, mixed with labelled ones", {
+  keys <- function(info) vapply(info$payload$fields, function(f) f$key, "")
+  labels <- function(info) lapply(info$payload$fields, function(f) f$label)
+  expect_equal(keys(student_info(c("name", "email", "id"))), c("name", "email", "id"))
+  expect_equal(keys(student_info(c("id", "name"))), c("id", "name"))
+  expect_equal(labels(student_info(c("id", "name"))), list(NULL, NULL))
+  mixed <- student_info(c("name", "email", section = "Section:"))
+  expect_equal(keys(mixed), c("name", "email", "section"))
+  expect_equal(labels(mixed), list(NULL, NULL, "Section:"))
+  # A bare key must be one quiz.js can label.
+  expect_error(student_info("nickname"), "need a label: write c\\(nickname = ")
+  expect_error(student_info(c("name", "name")), "repeats a key: name")
+})
+
+test_that("LEARNR2_STUDENT_INFO and the learnr2.student_info option choose the default fields", {
+  keys <- function(info) vapply(info$payload$fields, function(f) f$key, "")
+  withr::local_options(learnr2.student_info = NULL)
+  withr::with_envvar(c(LEARNR2_STUDENT_INFO = "name, email ,id"), {
+    expect_equal(learnr2:::student_info_setting(), "name,email,id")
+    expect_equal(keys(student_info()), c("name", "email", "id"))
+    # An author's explicit choice is not overridden.
+    expect_equal(keys(student_info(c("name", "email"))), c("name", "email"))
+  })
+  withr::with_envvar(c(LEARNR2_STUDENT_INFO = NA), {
+    expect_equal(learnr2:::student_info_setting(), "")
+    withr::with_options(list(learnr2.student_info = c("name", "email", "id")), {
+      expect_equal(learnr2:::student_info_setting(), "name,email,id")
+      expect_equal(keys(student_info()), c("name", "email", "id"))
+    })
+    # The environment variable wins over the option.
+    withr::with_options(list(learnr2.student_info = "name,email,id"), {
+      withr::with_envvar(c(LEARNR2_STUDENT_INFO = "name,email"), {
+        expect_equal(keys(student_info()), c("name", "email"))
+      })
+    })
+    withr::with_envvar(c(LEARNR2_STUDENT_INFO = "name,ssn"), {
+      expect_error(student_info(), "LEARNR2_STUDENT_INFO .* unknown field\\(s\\): ssn")
+    })
+    withr::with_envvar(c(LEARNR2_STUDENT_INFO = "  "), {
+      expect_equal(keys(student_info()), c("name", "email"))
+    })
+  })
 })
 
 test_that("student_info() has a Submit button label, customizable like question()'s", {
@@ -25,7 +70,7 @@ test_that("student_info() has a Submit button label, customizable like question(
 })
 
 test_that("name and email are required by default, id is not", {
-  info <- student_info()
+  info <- student_info(c("name", "email", "id"))
   by_key <- stats::setNames(
     vapply(info$payload$fields, function(f) f$required, logical(1)),
     vapply(info$payload$fields, function(f) f$key, character(1))
@@ -67,8 +112,10 @@ test_that("student_info() accepts custom fields and id", {
 })
 
 test_that("student_info() validates its arguments", {
-  expect_error(student_info(fields = c("Name:")), "named character vector")
-  expect_error(student_info(fields = character(0)), "named character vector")
+  expect_error(student_info(fields = c("Name:")), "need a label")
+  expect_error(student_info(fields = character(0)), "character vector of field keys")
+  expect_error(student_info(fields = 1), "character vector of field keys")
+  expect_error(student_info(required = 1), "character vector of keys")
   expect_error(student_info(id = ""), "single non-empty string")
 })
 
@@ -129,7 +176,7 @@ test_that("rendered info/button HTML embeds a decodable payload with the quiz de
     simplifyVector = FALSE
   )
   expect_equal(decoded$id, "learnr2-info-student-info")
-  expect_length(decoded$fields, 3)
+  expect_length(decoded$fields, 2)
 
   deps <- htmltools::findDependencies(info_html_obj)
   expect_true(any(vapply(deps, function(d) d$name == "learnr2-quiz", logical(1))))

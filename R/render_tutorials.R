@@ -143,17 +143,23 @@ TUTORIAL_ENV <- c(
   tutorial = "LEARNR2_TUTORIAL_NAME"
 )
 
-# Evaluate `expr` with the tutorial's identity in the environment, for the
-# Quarto subprocess, then put the environment back as it was.
+# Evaluate `expr` with the tutorial's identity, and the instructor's choice
+# of student_info() fields, in the environment for the Quarto subprocess,
+# then put the environment back as it was. The fields travel the same way
+# because an R option set in this session never reaches Quarto's R process.
 with_tutorial_env <- function(identity, expr) {
-  previous <- Sys.getenv(unname(TUTORIAL_ENV), unset = NA, names = TRUE)
+  vars <- c(unname(TUTORIAL_ENV), INFO_FIELDS_ENV)
+  previous <- Sys.getenv(vars, unset = NA, names = TRUE)
   on.exit({
     keep <- !is.na(previous)
     if (any(keep)) do.call(Sys.setenv, as.list(previous[keep]))
     if (any(!keep)) Sys.unsetenv(names(previous)[!keep])
   }, add = TRUE)
-  values <- vapply(names(TUTORIAL_ENV), function(k) identity[[k]] %||% "", character(1))
-  do.call(Sys.setenv, as.list(stats::setNames(values, unname(TUTORIAL_ENV))))
+  values <- c(
+    vapply(names(TUTORIAL_ENV), function(k) identity[[k]] %||% "", character(1)),
+    student_info_setting()
+  )
+  do.call(Sys.setenv, as.list(stats::setNames(values, vars)))
   expr
 }
 

@@ -1,8 +1,8 @@
 #' Collect student identifying information
 #'
 #' Adds a small, ungraded form for the reader to fill in identifying
-#' information before starting a tutorial: name and email required, an ID
-#' optional, by default. Unlike [question()], nothing here is graded and
+#' information before starting a tutorial: by default a name and an email
+#' address, both required. Unlike [question()], nothing here is graded and
 #' there is no model answer to reveal.
 #'
 #' The form has two states. While *editing*, the fields are open and the
@@ -17,21 +17,24 @@
 #' `"reflection_editable"` [question()] works the same way. Pair with
 #' [download_answers_button()] so a reader can turn their work in.
 #'
-#' @param fields A named character vector of field key/label pairs to
-#'   collect, e.g. `c(name = "Full name:", section = "Section:")`. `NULL`,
-#'   the default, gives the three fields of 'tutorial.helpers''s
-#'   `info_section.Rmd` -- `name`, `email` and an optional `id` -- labelled
-#'   in the page language (see the "Language" section of [question()]).
-#'   A field named `"email"` is additionally checked for an `"@"`
-#'   character, regardless of whether it is `required`.
+#' @param fields Which fields to collect. `NULL`, the default, means
+#'   whatever the instructor asked for through `LEARNR2_STUDENT_INFO` (see
+#'   "Choosing the fields" below), else `name` and `email`. A bare
+#'   character vector of the built-in keys, `c("name", "email", "id")` or
+#'   any subset in any order, labels them in the page language (see the
+#'   "Language" section of [question()]). A named vector supplies labels,
+#'   e.g. `c(name = "Full name:", section = "Section:")`, which is the only
+#'   way to add a field outside the built-in three; the two forms mix, so
+#'   `c("name", "email", section = "Section:")` keeps the translated labels
+#'   for the first two. A field named `"email"` is additionally checked for
+#'   an `"@"` character, regardless of whether it is `required`.
 #' @param required Character vector of keys (from `fields`) the reader must
-#'   fill in. Defaults to whichever of `"name"` and `"email"` are actually
-#'   present in `fields`, so ID is optional by default and supplying custom
-#'   `fields` does not require also supplying `required`. A required field
-#'   left blank, or an `"email"` field missing an `"@"`, is flagged inline
-#'   (on blur, and again when the button is clicked) and the form can't
-#'   be submitted until it's fixed. Passing a key that is not in `fields`
-#'   is an error.
+#'   fill in. `NULL`, the default, means whichever of `"name"` and `"email"`
+#'   are present, so an `id` is optional unless listed here. A required
+#'   field left blank, or an `"email"` field missing an `"@"`, is flagged
+#'   inline (on blur, and again when the button is clicked) and the form
+#'   can't be submitted until it's fixed. Passing a key that is not in
+#'   `fields` is an error.
 #' @param id Stable identifier used to key the saved values in
 #'   `localStorage`. Defaults to `"student-info"`; change it if a single
 #'   tutorial embeds more than one `student_info()` form.
@@ -41,35 +44,54 @@
 #'   submission. Clicking it reopens the form. `NULL`, the default, means
 #'   the page language's "Edit".
 #'
+#' @section Choosing the fields:
+#' Most tutorials call `student_info()` with no arguments and let the
+#' instructor decide. The author of a tutorial in a content package rarely
+#' knows which course will use it, and instructors differ: some want only a
+#' name and an email address, others also want a student ID. So when
+#' `fields` is `NULL` the form reads the environment variable
+#' `LEARNR2_STUDENT_INFO`, a comma-separated list of the built-in keys such
+#' as `name,email,id`, and falls back to `name,email`. An instructor who
+#' runs a class through GitHub Codespaces sets it once in
+#' `devcontainer.json`:
+#'
+#' ```
+#' "containerEnv": { "LEARNR2_STUDENT_INFO": "name,email,id" }
+#' ```
+#'
+#' and every tutorial of every package then asks for an ID. The R option
+#' `learnr2.student_info` (a character vector of keys) does the same for a
+#' session that calls [run_tutorial()]; it is passed on to the Quarto
+#' render as the environment variable, which wins where both are set. A
+#' change to either re-renders the tutorial on its next launch. The
+#' variable is read when the tutorial is rendered, so a copy published to
+#' a website shows the default unless its author pinned `fields`. A key
+#' outside the built-in three is an error, so a mistyped setting is caught
+#' at the first render rather than silently dropping a field.
+#'
 #' @return A `learnr2_info` object, printed as an interactive HTML form.
 #' @export
 #' @examples
 #' student_info()
+#' student_info(c("name", "email", "id"))
 #' student_info(fields = c(name = "Full name:", section = "Section:"), required = "name")
 student_info <- function(fields = NULL,
-                          required = intersect(c("name", "email"), names(fields) %||% default_info_fields),
+                          required = NULL,
                           id = "student-info",
                           submit_button = NULL,
                           edit_button = NULL) {
-  # The default fields carry no label: quiz.js labels them in the document's
-  # language (field_name, field_email, field_id in lang/<lang>.json).
-  default_labels <- is.null(fields)
-  if (default_labels) {
-    fields <- stats::setNames(rep(NA_character_, length(default_info_fields)), default_info_fields)
-  }
-  if (!is.character(fields) || length(fields) == 0 ||
-      is.null(names(fields)) || any(!nzchar(names(fields)))) {
-    stop("`fields` must be a named character vector, e.g. c(name = \"Name:\").", call. = FALSE)
-  }
+  spec <- info_field_spec(fields)
   check_label(submit_button, "submit_button")
   check_label(edit_button, "edit_button")
   check_string(id, "id")
 
-  field_keys <- names(fields)
+  if (is.null(required)) {
+    required <- intersect(c("name", "email"), spec$keys)
+  }
   if (!is.character(required)) {
     stop("`required` must be a character vector of keys from `fields`.", call. = FALSE)
   }
-  unknown_required <- setdiff(required, field_keys)
+  unknown_required <- setdiff(required, spec$keys)
   if (length(unknown_required) > 0) {
     stop(
       "`required` contains keys not present in `fields`: ",
@@ -80,11 +102,13 @@ student_info <- function(fields = NULL,
 
   payload <- list(
     id = paste0("learnr2-info-", slugify(id)),
-    fields = lapply(seq_along(fields), function(i) {
+    fields = lapply(seq_along(spec$keys), function(i) {
       list(
-        key = field_keys[i],
-        label = if (default_labels) NULL else unname(fields[i]),
-        required = field_keys[i] %in% required
+        key = spec$keys[i],
+        # No label means quiz.js labels the field in the page language
+        # (field_name, field_email, field_id in lang/<lang>.json).
+        label = if (is.na(spec$labels[i])) NULL else spec$labels[i],
+        required = spec$keys[i] %in% required
       )
     }),
     submitLabel = submit_button,
@@ -94,7 +118,70 @@ student_info <- function(fields = NULL,
   structure(list(payload = payload), class = "learnr2_info")
 }
 
-default_info_fields <- c("name", "email", "id")
+# The keys quiz.js can label itself, and what a form asks for when neither
+# the author nor the instructor says otherwise.
+KNOWN_INFO_FIELDS <- c("name", "email", "id")
+DEFAULT_INFO_FIELDS <- c("name", "email")
+INFO_FIELDS_ENV <- "LEARNR2_STUDENT_INFO"
+
+# `fields` as the user wrote it -> list(keys, labels), labels NA where quiz.js
+# supplies the translated one. A bare entry is a built-in key; a named entry
+# is key = label and may be anything.
+info_field_spec <- function(fields) {
+  if (is.null(fields)) {
+    return(list(keys = student_info_fields(), labels = rep(NA_character_, length(student_info_fields()))))
+  }
+  if (!is.character(fields) || length(fields) == 0 || anyNA(fields)) {
+    stop("`fields` must be a character vector of field keys, e.g. c(\"name\", \"email\") ",
+         "or c(name = \"Name:\", section = \"Section:\").", call. = FALSE)
+  }
+  nm <- names(fields) %||% rep("", length(fields))
+  nm[is.na(nm)] <- ""
+  labelled <- nzchar(nm)
+  keys <- ifelse(labelled, nm, unname(fields))
+  labels <- ifelse(labelled, unname(fields), NA_character_)
+  unknown <- setdiff(keys[!labelled], KNOWN_INFO_FIELDS)
+  if (length(unknown) > 0) {
+    stop("`fields` entries other than ", paste(KNOWN_INFO_FIELDS, collapse = ", "),
+         " need a label: write c(", unknown[1], " = \"", unknown[1], ":\") rather than \"",
+         unknown[1], "\".", call. = FALSE)
+  }
+  if (anyDuplicated(keys)) {
+    stop("`fields` repeats a key: ", paste(unique(keys[duplicated(keys)]), collapse = ", "), ".",
+         call. = FALSE)
+  }
+  list(keys = keys, labels = labels)
+}
+
+# The instructor's choice of fields, normalised to "name,email,id" form, or
+# "" when nothing is set. The environment variable wins over the option
+# because it is what reaches Quarto's R process (with_tutorial_env() copies
+# the option into it for a run_tutorial() render). Also the value the render
+# cache stamps, so a changed setting re-renders.
+student_info_setting <- function() {
+  value <- Sys.getenv(INFO_FIELDS_ENV, unset = "")
+  if (!nzchar(trimws(value))) {
+    option <- getOption("learnr2.student_info")
+    value <- if (is.null(option)) "" else paste(option, collapse = ",")
+  }
+  keys <- strsplit(trimws(value), "[,[:space:]]+")[[1]]
+  keys <- unique(keys[nzchar(keys)])
+  if (length(keys) == 0) {
+    return("")
+  }
+  unknown <- setdiff(keys, KNOWN_INFO_FIELDS)
+  if (length(unknown) > 0) {
+    stop(INFO_FIELDS_ENV, " (or option `learnr2.student_info`) names unknown field(s): ",
+         paste(unknown, collapse = ", "), ". Use any of: ",
+         paste(KNOWN_INFO_FIELDS, collapse = ", "), ".", call. = FALSE)
+  }
+  paste(keys, collapse = ",")
+}
+
+student_info_fields <- function() {
+  setting <- student_info_setting()
+  if (nzchar(setting)) strsplit(setting, ",", fixed = TRUE)[[1]] else DEFAULT_INFO_FIELDS
+}
 
 info_div <- function(info) {
   widget_div("learnr2-info", "data-learnr2-info", info$payload, noscript = "noscript_info")

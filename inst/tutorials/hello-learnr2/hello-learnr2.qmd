@@ -489,9 +489,9 @@ in, no server required. In a real tutorial, `student_info()` normally goes
 at the very top and `download_answers_button()` at the very bottom; they're
 shown together here just for the demo.
 
-`student_info()` collects identifying information (name, email, an
-optional ID by default). It's deliberately *not* a quiz question --- there
-is nothing to grade and no model answer, just a plain form with its own
+`student_info()` collects identifying information: a name and an email
+address by default. It's deliberately *not* a quiz question --- there is
+nothing to grade and no model answer, just a plain form with its own
 Submit button. It also auto-saves as the student types, so nothing is lost
 even if they never click Submit:
 
@@ -499,6 +499,16 @@ even if they never click Submit:
 #| label: student-info-and-submission-1
 learnr2::student_info()
 ```
+
+Which fields the form asks for is the instructor's call, not the
+author's, because the author of a tutorial rarely knows which course will
+use it. With no arguments, as above, `student_info()` reads the
+environment variable `LEARNR2_STUDENT_INFO`: an instructor who also wants
+a student ID sets it to `name,email,id`, once, in the course's
+`devcontainer.json`, and every tutorial of every package asks for one.
+An author who needs a particular set can pin it with
+`student_info(c("name", "email", "id"))`, or add a field of their own with
+a label, `c("name", "email", section = "Section:")`.
 
 `download_answers_button()` gathers every `question()` and `student_info()`
 answer already saved on the page into one readable JSON file and downloads

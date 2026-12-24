@@ -64,7 +64,7 @@ test_that("page_widgets() reads questions, the info form and persisted exercises
   expect_equal(w$questions[["intro-2"]]$type, "text")
   expect_true(w$questions[["intro-4"]]$allowImage)
   expect_equal(w$info[[1]]$id, "learnr2-info-student-info")
-  expect_equal(w$info[[1]]$keys, c("name", "email", "id"))
+  expect_equal(w$info[[1]]$keys, c("name", "email"))
   expect_equal(w$exercises, list(ex1 = "webr-7-contents"))
 })
 

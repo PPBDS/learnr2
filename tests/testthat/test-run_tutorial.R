@@ -93,6 +93,7 @@ test_that("run_tutorial(open = FALSE) renders into <output_dir>/<package>/<name>
   expect_identical(stamp$learnr2_version, as.character(packageVersion("learnr2")))
   expect_identical(stamp$html, "hello-learnr2.html")
   expect_type(stamp$fingerprint, "character")
+  expect_identical(stamp$student_info, "")
 })
 
 test_that("run_tutorial() reuses a current render instead of rendering again", {
@@ -123,6 +124,34 @@ test_that("run_tutorial(refresh = TRUE) re-renders from a clean directory", {
   expect_length(calls$inputs, 2)
   expect_false(fs::file_exists(fs::path(work_dir, "stale-from-last-version.png")))
   expect_true(fs::file_exists(fs::path(work_dir, "index.html")))
+})
+
+test_that("a changed LEARNR2_STUDENT_INFO re-renders, and the stamp records it", {
+  out_parent <- withr::local_tempdir()
+  calls <- local_stub_quarto()
+  stamp_path <- fs::path(out_parent, "learnr2", "hello-learnr2", "learnr2-tutorial.json")
+  run <- function() suppressMessages(
+    run_tutorial("hello-learnr2", package = "learnr2", output_dir = out_parent, open = FALSE)
+  )
+  withr::local_options(learnr2.student_info = NULL)
+  withr::with_envvar(c(LEARNR2_STUDENT_INFO = NA), run())
+  expect_length(calls$inputs, 1)
+  withr::with_envvar(c(LEARNR2_STUDENT_INFO = "name,email,id"), {
+    run()
+    expect_length(calls$inputs, 2)
+    expect_identical(jsonlite::fromJSON(stamp_path)$student_info, "name,email,id")
+    run()
+    expect_length(calls$inputs, 2)
+  })
+  # The option counts too, and a stamp from before the field existed is current.
+  withr::with_options(list(learnr2.student_info = c("name", "email", "id")),
+                      withr::with_envvar(c(LEARNR2_STUDENT_INFO = NA), run()))
+  expect_length(calls$inputs, 2)
+  stamp <- jsonlite::fromJSON(stamp_path)
+  stamp$student_info <- NULL
+  jsonlite::write_json(stamp, stamp_path, auto_unbox = TRUE)
+  withr::with_envvar(c(LEARNR2_STUDENT_INFO = NA), run())
+  expect_length(calls$inputs, 2)
 })
 
 test_that("a render by another learnr2 version, or of other tutorial files, is not current", {
