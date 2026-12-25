@@ -428,9 +428,11 @@ How to take a screenshot is taught once, in a student’s first tutorials
 `vscode.tutorials`): `Cmd + Ctrl + Shift + 4` on a Mac (the plain
 `Cmd + Shift + 4` saves a file instead of copying), `Win + Shift + S` on
 Windows, `Ctrl + Shift + Show windows` on a Chromebook, then click in
-the answer box and press `Ctrl + V` (`Cmd + V` on a Mac). Every later
-screenshot question, in any tutorial, just asks for the screenshot. Do
-not repeat or paraphrase the key combinations.
+the answer box and press `Ctrl + V` (`Cmd + V` on a Mac). The answer box
+also names the reader’s own shortcut, since the page can tell a Mac from
+Windows from a Chromebook. Every later screenshot question, in any
+tutorial, just asks for the screenshot. Do not repeat or paraphrase the
+key combinations.
 
 Ask for one specific screenshot, never a hedged choice. “Paste a
 screenshot of your GitHub dashboard” works. “Paste a screenshot showing

@@ -2,6 +2,14 @@
 
 ## learnr2 (development version)
 
+- The screenshot box says how to take a screenshot on the reader’s own
+  system: `Cmd+Ctrl+Shift+4` on a Mac, `Win+Shift+S` on Windows,
+  `Ctrl+Shift+Show windows` on a Chromebook. It also names only the
+  reader’s own paste key, `Cmd+V` or `Ctrl+V`, where it used to give
+  both; the four strings that mention it now take a `{key}` placeholder.
+  Three new interface strings, `screenshot_how_mac`,
+  `screenshot_how_windows` and `screenshot_how_chromeos`, are translated
+  in French and Spanish.
 - [`student_info()`](https://ppbds.github.io/learnr2/reference/student_info.md)
   asks for a name and an email address by default; the ID field is no
   longer shown unless asked for. The instructor chooses the fields for a
