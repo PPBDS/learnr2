@@ -345,6 +345,18 @@ subsections) behind a Continue button. Verified against real renders.
   image. Primer's Getting Started screenshot questions use it, because a
   typed answer there proves nothing. `quiz.js` treats only an explicit
   `allowText: false` as image-only, so older payloads keep the text box.
+- **The paste hint names the reader's screenshot shortcut** (2026-12).
+  `pasteHint()` puts `screenshot_how_<platform>` ahead of the paste hint,
+  with `screenshotPlatform()` returning `mac`, `windows`, `chromeos` or
+  null. Taking the screenshot is the one step that differs by system, and
+  every tutorial had to spell out all three shortcuts in prose. Null
+  (Linux, where desktops differ, and phones) leaves the hint as it was, so
+  don't guess a shortcut there. The paste strings take `{key}` from
+  `pasteKey()`: `Cmd+V` on anything Apple, `Ctrl+V` elsewhere. A capture
+  button (`getDisplayMedia()`) was considered and left out: macOS needs a
+  Screen Recording permission and a browser restart, harder for a beginner
+  than the shortcut. Tests pin the platform with `pretendPlatform()`, since
+  the hint otherwise depends on the machine running them.
 - **Voice answers** (2026-11): `question(allow_audio = TRUE, max_seconds =)`,
   `buildAudioRecorder()` in `quiz.js`. The browser's MediaRecorder,
   Opus in WebM at 24 kbps (about 3 KB/s), stored as a `data:audio/` URL

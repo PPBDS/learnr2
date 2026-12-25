@@ -39,16 +39,19 @@
     "model_answer": "Model answer:",
     "quiz": "Quiz",
     "paste_area_label": "Screenshot paste area",
-    "paste_hint": "Paste a screenshot with Ctrl+V (or Cmd+V) into the text box above, or click here and paste it directly.",
-    "paste_hint_image_only": "Click here, then paste a screenshot with Ctrl+V (or Cmd+V).",
+    "paste_hint": "Paste a screenshot with {key} into the text box above, or click here and paste it directly.",
+    "paste_hint_image_only": "Click here, then paste a screenshot with {key}.",
+    "screenshot_how_mac": "To take a screenshot, press Cmd+Ctrl+Shift+4 and drag over what you want to show.",
+    "screenshot_how_windows": "To take a screenshot, press Win+Shift+S and drag over what you want to show.",
+    "screenshot_how_chromeos": "To take a screenshot, press Ctrl+Shift+Show windows and drag over what you want to show.",
     "pasted_image_alt": "Your pasted screenshot",
     "remove_image": "Remove image",
-    "paste_not_image": "Please paste an image (copy a screenshot, then press Ctrl+V here).",
+    "paste_not_image": "Please paste an image (copy a screenshot, then press {key} here).",
     "image_unreadable": "Could not read the pasted image. Please try again.",
     "image_too_large": "That image is too large (max 20MB). Try a smaller screenshot.",
     "image_required": "Paste an image before submitting.",
     "editing_note": "Editing. Submit to save your changes.",
-    "replacing_note": "Click the image box and paste a new screenshot (Ctrl+V or Cmd+V), then Submit.",
+    "replacing_note": "Click the image box and paste a new screenshot ({key}), then Submit.",
     "not_saved": "This could not be saved. See the warning at the top of the page.",
     "storage_full": "Your last answer was NOT saved: this browser's storage for this site is full. Pasted screenshots and voice recordings take the most room. Remove one with \"Remove image\", or use Start Over on a tutorial you have already downloaded and turned in, then submit again.",
     "storage_blocked": "This browser is blocking storage for this page, so your answers will not be kept if you leave or reload it. Download your answers before you close the page.",
@@ -525,6 +528,46 @@
   // (allow_text = FALSE) keeps the placeholder from pointing at one.
   var pasteAreaCount = 0;
 
+  // Which screenshot shortcut to show: "mac", "windows", "chromeos", or
+  // null where there is no one shortcut to name (Linux desktops differ,
+  // phones and tablets have no keyboard), which leaves the hint as it was.
+  // An iPad asking for the desktop site calls itself a Mac; touch points
+  // tell them apart.
+  function screenshotPlatform() {
+    var data = navigator.userAgentData;
+    var name = (data && data.platform) || navigator.platform || "";
+    var agent = navigator.userAgent || "";
+    if (/CrOS/.test(agent) || /^Chrom(e|ium) ?OS/i.test(name)) {
+      return "chromeos";
+    }
+    if (/Android|iPhone|iPad|iPod/i.test(agent)) {
+      return null;
+    }
+    if (/^Mac/i.test(name)) {
+      return navigator.maxTouchPoints > 1 ? null : "mac";
+    }
+    return /^Win/i.test(name) ? "windows" : null;
+  }
+
+  // The paste shortcut for this reader, the {key} of the paste strings:
+  // Cmd+V on anything Apple (an iPad with a keyboard included), Ctrl+V
+  // everywhere else. The strings used to say "Ctrl+V (or Cmd+V)" to all.
+  function pasteKey() {
+    var data = navigator.userAgentData;
+    var name = (data && data.platform) || navigator.platform || "";
+    var apple = /^Mac/i.test(name) || /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+    return apple ? "Cmd+V" : "Ctrl+V";
+  }
+
+  // The paste hint, led by how to take a screenshot on this reader's
+  // system. The capture shortcut is the one step that differs by system,
+  // and tutorials used to have to spell out all three.
+  function pasteHint(noTextBox) {
+    var hint = t(noTextBox ? "paste_hint_image_only" : "paste_hint", { key: pasteKey() });
+    var platform = screenshotPlatform();
+    return platform ? t("screenshot_how_" + platform) + " " + hint : hint;
+  }
+
   function buildImagePasteArea(onChange, noTextBox) {
     // A sanity cap on what is decoded; compressImage() keeps what is stored small.
     var MAX_BYTES = 20 * 1024 * 1024;
@@ -535,7 +578,7 @@
     });
     var placeholder = el("div", {
       class: "learnr2-image-paste-placeholder", id: placeholderId,
-      text: t(noTextBox ? "paste_hint_image_only" : "paste_hint")
+      text: pasteHint(noTextBox)
     });
     var preview = el("img", { class: "learnr2-image-paste-preview d-none", alt: t("pasted_image_alt") });
     var error = makeStatus("learnr2-image-paste-error");
@@ -604,7 +647,7 @@
       }
       if (!imageItem) {
         if (!silent) {
-          setError(t("paste_not_image"));
+          setError(t("paste_not_image", { key: pasteKey() }));
         }
         return;
       }
@@ -1009,7 +1052,7 @@
         replace.textContent = labelOr(data.editLabel, "edit_answer");
         replace.classList.toggle("d-none", !isLocked);
       }
-      note.textContent = t(replacing ? (recorder ? "rerecording_note" : "replacing_note") : "editing_note");
+      note.textContent = t(replacing ? (recorder ? "rerecording_note" : "replacing_note") : "editing_note", { key: pasteKey() });
       note.classList.toggle("d-none", isLocked || !isEditing);
     }
 

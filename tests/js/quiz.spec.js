@@ -485,11 +485,68 @@ test.describe("image paste (allow_image)", () => {
     await expect(page.locator("textarea")).toBeHidden();
   });
 
+  // The hint leads with the screenshot shortcut of the reader's system, so
+  // these tests say which system the page is on rather than inherit the
+  // machine's.
+  async function pretendPlatform(page, platform, userAgent) {
+    await page.addInitScript(([platform, userAgent]) => {
+      Object.defineProperty(navigator, "userAgentData", { get: () => ({ platform }) });
+      if (userAgent) {
+        Object.defineProperty(navigator, "userAgent", { get: () => userAgent });
+      }
+    }, [platform, userAgent || null]);
+  }
+
+  const pasteHint = (key) => `Paste a screenshot with ${key} into the text box above, ` +
+    "or click here and paste it directly.";
+
+  for (const [platform, shortcut, key] of [
+    ["macOS", "Cmd+Ctrl+Shift+4", "Cmd+V"],
+    ["Windows", "Win+Shift+S", "Ctrl+V"],
+    ["Chrome OS", "Ctrl+Shift+Show windows", "Ctrl+V"]
+  ]) {
+    test(`the paste hint names the screenshot and paste shortcuts on ${platform}`, async ({ page }) => {
+      await pretendPlatform(page, platform);
+      await page.goto("/reflection-image");
+      await expect(page.locator(".learnr2-image-paste-placeholder")).toHaveText(
+        `To take a screenshot, press ${shortcut} and drag over what you want to show. ${pasteHint(key)}`
+      );
+    });
+  }
+
+  test("the paste hint names no screenshot shortcut where there is not one to name", async ({ page }) => {
+    await pretendPlatform(page, "Linux");
+    await page.goto("/reflection-image");
+    await expect(page.locator(".learnr2-image-paste-placeholder")).toHaveText(pasteHint("Ctrl+V"));
+  });
+
+  test("the paste hint names no screenshot shortcut on a phone", async ({ page }) => {
+    await pretendPlatform(page, "", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1");
+    await page.goto("/reflection-image");
+    await expect(page.locator(".learnr2-image-paste-placeholder")).toHaveText(pasteHint("Cmd+V"));
+  });
+
+  test("the replacing note and the not-an-image error name the reader's paste key", async ({ page }) => {
+    await pretendPlatform(page, "macOS");
+    await page.goto("/reflection-image");
+    await dispatchSyntheticPaste(page, ".learnr2-image-paste", 10, "text/plain", "notes.txt");
+    await expect(page.locator(".learnr2-image-paste-error")).toHaveText(
+      "Please paste an image (copy a screenshot, then press Cmd+V here)."
+    );
+    await dispatchSyntheticPaste(page, ".learnr2-image-paste", TINY_PNG_BASE64, "image/png", "first.png");
+    await page.locator(".learnr2-submit").click();
+    await page.locator(".learnr2-image-edit").click();
+    await expect(page.locator(".learnr2-question")).toContainText(
+      "Click the image box and paste a new screenshot (Cmd+V), then Submit."
+    );
+  });
+
   test("allow_text = FALSE: no text box, and Submit needs an image", async ({ page }) => {
+    await pretendPlatform(page, "Linux");
     await page.goto("/reflection-image-only");
     await expect(page.locator("textarea")).toBeHidden();
     await expect(page.locator(".learnr2-image-paste-placeholder")).toHaveText(
-      "Click here, then paste a screenshot with Ctrl+V (or Cmd+V)."
+      "Click here, then paste a screenshot with Ctrl+V."
     );
 
     await page.locator(".learnr2-submit").click();
