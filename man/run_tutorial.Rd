@@ -23,7 +23,7 @@ loaded with \code{pkgload::load_all()} (see \code{\link[=available_tutorials]{av
 
 \item{output_dir}{Root of the render cache. Each tutorial is rendered into
 \verb{output_dir/<package>/<name>/}. Defaults to a persistent per-user
-directory (see \code{\link[tools:userdir]{tools::R_user_dir()}}), \emph{not} \code{\link[=tempfile]{tempfile()}}: a persistent
+directory (see \code{\link[tools:R_user_dir]{tools::R_user_dir()}}), \emph{not} \code{\link[=tempfile]{tempfile()}}: a persistent
 location is what makes the render cache (below) work at all, and R
 deletes its session temp directory as soon as the R process exits,
 which races with the browser actually loading the page when

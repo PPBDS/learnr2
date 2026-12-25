@@ -22,8 +22,13 @@ permissions: read-all
 jobs:
   tutorials:
     runs-on: ubuntu-latest
+    # One deploy of the tutorials at a time; a newer push replaces one still
+    # waiting. (The group used to include github.run_id, which is unique to
+    # each run and so serialised nothing.) pkgdown.yaml pushes to the same
+    # branch under its own group; the deploy action rebases and retries when
+    # the two meet.
     concurrency:
-      group: tutorials-${{ github.run_id }}
+      group: tutorials-deploy
     permissions:
       contents: write
     steps:

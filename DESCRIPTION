@@ -1,6 +1,6 @@
 Package: learnr2
 Title: Interactive Tutorials with 'Quarto' and 'WebR'
-Version: 0.2.0.9003
+Version: 0.2.0.9004
 Authors@R: c(
     person("David", "Kane", , "dave.kane@gmail.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0002-6660-3934")),
@@ -17,7 +17,7 @@ Copyright: See file inst/COPYRIGHTS for the bundled third-party components.
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends:
-    R (>= 4.0.0)
+    R (>= 4.1.0)
 Imports:
     fs,
     htmltools,
@@ -39,5 +39,4 @@ SystemRequirements: Quarto command line tool
     (https://github.com/quarto-dev/quarto-cli).
 URL: https://github.com/PPBDS/learnr2, https://ppbds.github.io/learnr2/
 BugReports: https://github.com/PPBDS/learnr2/issues
-Config/roxygen2/version: 8.1.0
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.1.2

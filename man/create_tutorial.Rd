@@ -31,8 +31,9 @@ Scaffolds a new interactive tutorial: a directory containing a starter
 'quarto-live' extension copied alongside it so it renders out of the box.
 The starter document opens with \code{\link[=student_info]{student_info()}} and ends with a
 "how many minutes did this take" question plus
-\code{\link[=download_answers_button]{download_answers_button()}}, so every new tutorial collects name/email
-(and an optional ID) and lets the reader turn in their answers by
+\code{\link[=download_answers_button]{download_answers_button()}}, so every new tutorial collects a name and
+an email address (and a student ID where the instructor asks for one,
+see \code{\link[=student_info]{student_info()}}) and lets the reader turn in their answers by
 default; delete either section if a given tutorial doesn't need it.
 }
 \examples{

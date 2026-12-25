@@ -5,8 +5,9 @@
 #' 'quarto-live' extension copied alongside it so it renders out of the box.
 #' The starter document opens with [student_info()] and ends with a
 #' "how many minutes did this take" question plus
-#' [download_answers_button()], so every new tutorial collects name/email
-#' (and an optional ID) and lets the reader turn in their answers by
+#' [download_answers_button()], so every new tutorial collects a name and
+#' an email address (and a student ID where the instructor asks for one,
+#' see [student_info()]) and lets the reader turn in their answers by
 #' default; delete either section if a given tutorial doesn't need it.
 #'
 #' @param name Name of the tutorial. Used for the directory and the `.qmd`

@@ -29,6 +29,8 @@
   edited by hand, loaded and downloaded again used to come out with a valid
   fingerprint and no sign of the edit. Files downloaded before this change
   check as they always did.
+* The package now declares `Depends: R (>= 4.1.0)`. It said 4.0.0, which
+  could not be met: fs and quarto, both imported, need R 4.1.
 * `create_tutorial()` writes a title containing `"` or `\` as valid YAML, and
   refuses a `name` that is a path rather than a file name.
 * `show_file()` no longer warns about a file with no final newline.

@@ -86,6 +86,12 @@ string may contain the placeholders the English one does, such as
 \code{{title}} in \code{continue_to} or \code{{n}} in \code{continue_note_other}. An
 unknown key is an error. The labels of \code{\link[=question]{question()}}, \code{\link[=student_info]{student_info()}}
 and \code{\link[=download_answers_button]{download_answers_button()}} can also be set per call.
+
+Where there is no \verb{lang:} to read, the R option \code{learnr2.lang} names the
+language instead: \code{options(learnr2.lang = "fr")}. Its use is previewing a
+widget at the console, where there is no document. It is not a way to
+translate a tutorial: Quarto renders in its own R process, which does
+not see an option set in yours, and a document's \verb{lang:} always wins.
 }
 
 \section{Defaults}{

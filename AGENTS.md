@@ -473,7 +473,7 @@ Stubs shared across files live in `helper-stubs.R`: `local_stub_quarto()`,
   three-line equivalent; their tests now make one call. Its tests mock
   `available_tutorials()` and `quarto::quarto_render()`, never rendering.
 - **`check_tutorial()` has two severities** (2026-10). `warning_checks`
-  (`fences`, `mentions`, `yaml`, `language`) report as one `warning()`, everything
+  (`fences`, `mentions`, `yaml`, `audio`, `language`) report as one `warning()`, everything
   else as `stop()`. Content packages' tests call
   `expect_no_error(check_tutorial(paths))`, so a style check that errored
   would have broken their CI the day it shipped; a warning shows up in
@@ -510,6 +510,11 @@ tutorial lands at
 `https://ppbds.github.io/learnr2/tutorials/<name>/<name>.html`. The deploy
 action uses `clean: false`, so a tutorial removed from the package stays on
 the site until deleted from `gh-pages` by hand.
+
+`rsconnect` under `Config/Needs/website` in DESCRIPTION is not left over:
+pkgdown's tutorial discovery needs it, and the site build failed without it
+(2026-07). The tutorials job runs one at a time (`concurrency: group:
+tutorials-deploy`); pkgdown has its own group.
 
 The `smoke-test` job then waits for the live page and runs
 `tests/js/deployed-smoke.spec.js` against it: fill in known

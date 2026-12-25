@@ -17,7 +17,7 @@ installed package.}
 
 \item{output_dir}{Root of the render cache. Each tutorial is rendered into
 \verb{output_dir/<package>/<name>/}. Defaults to a persistent per-user
-directory (see \code{\link[tools:userdir]{tools::R_user_dir()}}), \emph{not} \code{\link[=tempfile]{tempfile()}}: a persistent
+directory (see \code{\link[tools:R_user_dir]{tools::R_user_dir()}}), \emph{not} \code{\link[=tempfile]{tempfile()}}: a persistent
 location is what makes the render cache (below) work at all, and R
 deletes its session temp directory as soon as the R process exits,
 which races with the browser actually loading the page when
@@ -43,7 +43,7 @@ current are skipped.
 \section{Where the cache must live}{
 
 The default \code{output_dir} is a per-user directory (see
-\code{\link[tools:userdir]{tools::R_user_dir()}}), so pre-rendering only helps if it runs \emph{as the
+\code{\link[tools:R_user_dir]{tools::R_user_dir()}}), so pre-rendering only helps if it runs \emph{as the
 user who will later run the tutorials}, with the same \code{HOME} -- in a
 Dockerfile, as the image's runtime user, not root -- or with an
 \code{output_dir} both can see. The cache is keyed on the installed tutorial
