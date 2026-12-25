@@ -25,7 +25,9 @@ extract_submission_media(path, dir = NULL, quiet = FALSE)
 - dir:
 
   Directory to write into, created if needed. Defaults to a directory
-  named after the file, beside it.
+  named after the file, beside it. Every file is written directly inside
+  it: the question id is reduced to letters, digits, `_` and `-` for the
+  file name, since the id comes from the student's file.
 
 - quiet:
 
@@ -33,8 +35,8 @@ extract_submission_media(path, dir = NULL, quiet = FALSE)
 
 ## Value
 
-Invisibly, a character vector of the files written, named by question
-id. Empty when the file holds no media.
+Invisibly, a character vector of the files written, named by question id
+(as the file gives it). Empty when the file holds no media.
 
 ## See also
 
@@ -49,7 +51,7 @@ writeLines(paste0(
   jsonlite::base64_enc(charToRaw("not really an image")), '"}]}'
 ), answers)
 files <- extract_submission_media(answers, dir = tempfile())
-#> Wrote 1 file(s) to '/tmp/RtmpbevAE3/file1975217b5d72': plot-1.webp
+#> Wrote 1 file(s) to '/tmp/Rtmp7RVwCu/file18d444150b00': plot-1.webp
 basename(files)
 #> [1] "plot-1.webp"
 ```

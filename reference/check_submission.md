@@ -8,10 +8,14 @@ earlier download. This recomputes the fingerprint from the file's own
 `time`, device id, `loadedFrom`, info fields and answers and says
 whether it still matches, then reports where the file came from. A file
 whose name or answers were edited by hand after downloading fails the
-check. It is not proof of anything: the scheme runs in the browser with
-no secret, so a reader who studies `quiz.js` can regenerate a
-fingerprint. It catches the ordinary case, a copied file with the name
-changed, and makes a resubmission traceable to the file it grew from.
+check. So does a file edited and then loaded back into the tutorial to
+be downloaded afresh: the load checks the file it is given and records
+the result in `loadedFrom` as `verified`, and the summary says when that
+earlier file had been edited. It is not proof of anything: the scheme
+runs in the browser with no secret, so a reader who studies `quiz.js`
+can regenerate a fingerprint. It catches the ordinary case, a copied
+file with the name changed, and makes a resubmission traceable to the
+file it grew from.
 
 ## Usage
 
@@ -33,8 +37,10 @@ Invisibly, a list: `time` (POSIXct, UTC, or `NULL`), `name`, `email`,
 sections revealed and questions answered, as a list, or `NULL`),
 `fingerprint` (one of `"valid"`, `"invalid"`, `"missing"`,
 `"unchecked"`), `loaded_from` (the file's provenance block as a list, or
-`NULL`), `screenshots` and `recordings` (how many answers are pasted
-images and voice recordings). Also prints a summary.
+`NULL`; its `verified` is the same four-way verdict on the file the page
+was restored from, absent in files from before learnr2 recorded it),
+`screenshots` and `recordings` (how many answers are pasted images and
+voice recordings). Also prints a summary.
 
 ## Details
 

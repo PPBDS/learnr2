@@ -22,7 +22,7 @@ create_tutorial(name, dir, title = name, open = interactive())
 - name:
 
   Name of the tutorial. Used for the directory and the `.qmd` file name,
-  so it should be a valid file name (e.g. `"my-tutorial"`).
+  so it must be a valid file name (e.g. `"my-tutorial"`), not a path.
 
 - dir:
 
@@ -51,7 +51,7 @@ The path to the created `.qmd` file, invisibly.
 # Scaffold into a temporary directory, without opening the new file.
 dir <- tempfile()
 qmd <- create_tutorial("my-first-tutorial", dir = dir, open = FALSE)
-#> Created tutorial: /tmp/RtmpbevAE3/file1975581d723e/my-first-tutorial/my-first-tutorial.qmd
+#> Created tutorial: /tmp/Rtmp7RVwCu/file18d41c0a223/my-first-tutorial/my-first-tutorial.qmd
 list.files(dirname(qmd), all.files = TRUE, no.. = TRUE)
 #> [1] "_extensions"           "my-first-tutorial.qmd"
 unlink(dir, recursive = TRUE)

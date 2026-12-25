@@ -25,7 +25,7 @@ to an email or upload to an LMS)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9003</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,8 +36,7 @@ to an email or upload to an LMS)."></head><body>
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ai.html">Tutorials in the Age of AI</a></li>
-    <li><a class="dropdown-item" href="../articles/translating.html">Translating learnr Tutorials</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/translating.html">Translating learnr Tutorials</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../tutorials/index.html">Tutorials</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -141,7 +140,10 @@ compares. <code>loadedFrom</code> is <code>null</code> unless the page was resto
 earlier download (<code><a href="load_tutorial.html">load_tutorial()</a></code> or the page's Load Answers button),
 in which case it records that file's <code>time</code>, device id, fingerprint,
 name and email, so a resubmission can be traced to the file it grew
-from. Neither is a signature: everything runs in the reader's browser
+from, and <code>verified</code>: whether that file's own fingerprint still matched
+when it was loaded (<code>"valid"</code>, <code>"invalid"</code>, <code>"missing"</code> or
+<code>"unchecked"</code>). A file edited by hand and loaded back in therefore
+leaves <code>verified: "invalid"</code> in every later download. Neither is a signature: everything runs in the reader's browser
 with no secret, so a reader who reads the code can regenerate both. They
 make the common case, a copied file with the name changed, visible; they
 do not make the file tamper-proof.</p>
@@ -150,7 +152,7 @@ do not make the file tamper-proof.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">download_answers_button</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;div class="learnr2-download-answers" data-learnr2-download="eyJmaWxlbmFtZVByZWZpeCI6ImxlYXJucjItYW5zd2VycyIsImxhYmVsIjpudWxsLCJwYWNr&amp;#10;YWdlIjpudWxsLCJ2ZXJzaW9uIjpudWxsLCJ0dXRvcmlhbCI6bnVsbCwidGl0bGUiOm51bGws&amp;#10;ImxlYXJucjJWZXJzaW9uIjoiMC4yLjAuOTAwMiJ9"&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;div class="learnr2-download-answers" data-learnr2-download="eyJmaWxlbmFtZVByZWZpeCI6ImxlYXJucjItYW5zd2VycyIsImxhYmVsIjpudWxsLCJwYWNr&amp;#10;YWdlIjpudWxsLCJ2ZXJzaW9uIjpudWxsLCJ0dXRvcmlhbCI6bnVsbCwidGl0bGUiOm51bGws&amp;#10;ImxlYXJucjJWZXJzaW9uIjoiMC4yLjAuOTAwMyJ9"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   &lt;noscript&gt;This button requires JavaScript.&lt;/noscript&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;/div&gt;</span>
 </code></pre></div>

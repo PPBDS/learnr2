@@ -101,16 +101,20 @@ restored from an earlier download
 ([`load_tutorial()`](https://ppbds.github.io/learnr2/reference/load_tutorial.md)
 or the page's Load Answers button), in which case it records that file's
 `time`, device id, fingerprint, name and email, so a resubmission can be
-traced to the file it grew from. Neither is a signature: everything runs
-in the reader's browser with no secret, so a reader who reads the code
-can regenerate both. They make the common case, a copied file with the
-name changed, visible; they do not make the file tamper-proof.
+traced to the file it grew from, and `verified`: whether that file's own
+fingerprint still matched when it was loaded (`"valid"`, `"invalid"`,
+`"missing"` or `"unchecked"`). A file edited by hand and loaded back in
+therefore leaves `verified: "invalid"` in every later download. Neither
+is a signature: everything runs in the reader's browser with no secret,
+so a reader who reads the code can regenerate both. They make the common
+case, a copied file with the name changed, visible; they do not make the
+file tamper-proof.
 
 ## Examples
 
 ``` r
 download_answers_button()
-#> <div class="learnr2-download-answers" data-learnr2-download="eyJmaWxlbmFtZVByZWZpeCI6ImxlYXJucjItYW5zd2VycyIsImxhYmVsIjpudWxsLCJwYWNr&#10;YWdlIjpudWxsLCJ2ZXJzaW9uIjpudWxsLCJ0dXRvcmlhbCI6bnVsbCwidGl0bGUiOm51bGws&#10;ImxlYXJucjJWZXJzaW9uIjoiMC4yLjAuOTAwMiJ9">
+#> <div class="learnr2-download-answers" data-learnr2-download="eyJmaWxlbmFtZVByZWZpeCI6ImxlYXJucjItYW5zd2VycyIsImxhYmVsIjpudWxsLCJwYWNr&#10;YWdlIjpudWxsLCJ2ZXJzaW9uIjpudWxsLCJ0dXRvcmlhbCI6bnVsbCwidGl0bGUiOm51bGws&#10;ImxlYXJucjJWZXJzaW9uIjoiMC4yLjAuOTAwMyJ9">
 #>   <noscript>This button requires JavaScript.</noscript>
 #> </div>
 ```

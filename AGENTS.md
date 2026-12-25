@@ -25,10 +25,9 @@ CRAN and the pkgdown site, so authors in content packages
 How a tutorial should teach is not this package’s business. That essay,
 “Tutorials in the Age of AI”, once `vignettes/ai.qmd`, now lives in
 [making-tutorials](https://github.com/learnr2-tutorials/making-tutorials)
-as `philosophy.md`, beside the guide built on it.
-`vignettes/articles/ai.qmd` is a website-only stub that keeps the old
-`articles/ai.html` address pointing there; `vignettes/articles` is
-build-ignored.
+as `philosophy.md`, beside the guide built on it. Nothing of it remains
+in this package: the website stub that forwarded the old
+`articles/ai.html` address was deleted (2026-12).
 
 Read it before authoring tutorial content in this repo. When a rule
 about the file format changes, change it in the vignette, not here. A
@@ -313,7 +312,12 @@ Verified against real renders.
   Again and Edit-reopen code, which drifted (three different “could not
   be saved” strings). Add to the helpers rather than to one builder.
   `renderWidget()` wraps every widget’s decode+build in a try/catch: one
-  bad payload used to stop every later widget on the page.
+  bad payload used to stop every later widget on the page. Everything
+  that reads a payload after that (`widgetPending()`, the download, the
+  progress count) goes through `decodeAttr()` and skips a broken widget;
+  a bare `decodeBase64Json()` there threw inside
+  `initProgressiveSections()` and left the page ungated (2026-12).
+  Fixture: `broken-payload-gated`.
 - **Accessibility conventions** (2026-10): any text that changes to tell
   the reader something (feedback, errors, notes) is a `makeStatus()`
   live region; every input is `aria-labelledby` the question’s prompt
@@ -347,7 +351,10 @@ Verified against real renders.
   matches ids against `pageWidgets()` and `restoredState()` builds the
   same shapes; the two must stay in step with the builders’ saved
   formats. It clears the tutorial’s storage first, so a load is a
-  restart from the file, then reloads.
+  restart from the file, then reloads. The restore page clears the same
+  keys before storing (2026-12): it used to only add, so a grader
+  loading one student’s file after another’s saw the first student’s
+  answers wherever the second had none.
 - **Download from anywhere, reveal nothing** (2026-11). The utility
   control beside Start Over calls the same `downloadAnswers()` as the
   end button; hidden sections are in the DOM, so nothing need unlock.
@@ -364,8 +371,14 @@ Verified against real renders.
   so the aim is the hand-edited copy of a friend’s file, not forgery.
   `loadedFrom` (storage id `loaded-from`, a reserved label) is written
   by both loaders and is inside the hashed text, so deleting it breaks
-  the fingerprint. `sha256Hex()` returns null without SubtleCrypto
-  (plain http from a non-local address) and
+  the fingerprint. So is `loadedFrom.verified` (2026-12): both loaders
+  check the file they are given (`fingerprintState()` in quiz.js,
+  `fingerprint_state()` in R) and record “valid”, “invalid”, “missing”
+  or “unchecked”. Without it, edit-load-download laundered a hand edit
+  into a fresh valid fingerprint, and got round submit-once locking
+  besides. The verdict is appended to the `loadedFrom=` line only when
+  present, so files from before it still check. `sha256Hex()` returns
+  null without SubtleCrypto (plain http from a non-local address) and
   [`check_submission()`](https://ppbds.github.io/learnr2/reference/check_submission.md)
   then reports “missing”;
   [`tools::sha256sum()`](https://rdrr.io/r/tools/sha256sum.html) needs R
@@ -456,7 +469,12 @@ Verified against real renders.
   `audio` warning sums `max_seconds` (default 120, cap 300) against ten
   minutes, for the 5 MB site storage.
   [`extract_submission_media()`](https://ppbds.github.io/learnr2/reference/extract_submission_media.md)
-  is the grader’s way out of the data URLs.
+  is the grader’s way out of the data URLs. Its file names are built
+  from the student’s file, so the id and the mime type are both
+  sanitised (`media_file_stem()`, `media_file_ext()`): an id of `../../`
+  with type `image/rprofile` once wrote `.rprofile` into the directory
+  two above `dir` (2026-12). Anything a grader’s function reads from a
+  submission is untrusted input.
 - **Storage keys strip the URL hash** (`pageUrl` at the top of
   `quiz.js`). TOC clicks change the hash, and reading `location.href`
   fresh made Start Over and the download miss saved answers.
@@ -472,7 +490,9 @@ Verified against real renders.
   `write_root_index()` now writes a root page that forwards to the
   tutorial just launched and lists the rest. General rule: anything
   serving a directory on a port must answer `/` with something that
-  reaches the content.
+  reaches the content. Its links are relative (`pkg/name/`, not
+  `/pkg/name/`), so the page also works behind a proxy that serves the
+  port under a path prefix (2026-12).
 - **Codespaces addresses.** `public_tutorial_url()` builds the forwarded
   `https://<codespace>-<port>.<domain>/` address from `CODESPACE_NAME`
   and `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`, but
@@ -606,7 +626,9 @@ every Continue before answering.
   page was fine (2026-10-07). Smoke checks key on structure, never on
   prose.
 - `playwright.smoke.config.js` includes the `html` reporter, so the
-  failure artifact the workflow uploads actually exists.
+  failure artifact the workflow uploads actually exists. So does
+  `playwright.config.js` (2026-12): `js-tests.yaml` uploads the same
+  directory and had been uploading nothing.
 
 Run locally: `cd tests/js && SMOKE_URL="<url>" npm run test:smoke`.
 

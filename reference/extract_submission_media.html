@@ -17,7 +17,7 @@ alternative: it shows them in place, in the tutorial."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9003</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,8 +28,7 @@ alternative: it shows them in place, in the tutorial."></head><body>
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ai.html">Tutorials in the Age of AI</a></li>
-    <li><a class="dropdown-item" href="../articles/translating.html">Translating learnr Tutorials</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/translating.html">Translating learnr Tutorials</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../tutorials/index.html">Tutorials</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -72,7 +71,10 @@ alternative: it shows them in place, in the tutorial.</p>
 
 <dt id="arg-dir">dir<a class="anchor" aria-label="anchor" href="#arg-dir"></a></dt>
 <dd><p>Directory to write into, created if needed. Defaults to a
-directory named after the file, beside it.</p></dd>
+directory named after the file, beside it. Every file is written
+directly inside it: the question id is reduced to letters, digits,
+<code>_</code> and <code>-</code> for the file name, since the id comes from the student's
+file.</p></dd>
 
 
 <dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
@@ -82,7 +84,7 @@ directory named after the file, beside it.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Invisibly, a character vector of the files written, named by
-question id. Empty when the file holds no media.</p>
+question id (as the file gives it). Empty when the file holds no media.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -97,7 +99,7 @@ question id. Empty when the file holds no media.</p>
 <span class="r-in"><span>  <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/base64.html" class="external-link">base64_enc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rawConversion.html" class="external-link">charToRaw</a></span><span class="op">(</span><span class="st">"not really an image"</span><span class="op">)</span><span class="op">)</span>, <span class="st">'"}]}'</span></span></span>
 <span class="r-in"><span><span class="op">)</span>, <span class="va">answers</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">files</span> <span class="op">&lt;-</span> <span class="fu">extract_submission_media</span><span class="op">(</span><span class="va">answers</span>, dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Wrote 1 file(s) to '/tmp/RtmpbevAE3/file1975217b5d72': plot-1.webp</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Wrote 1 file(s) to '/tmp/Rtmp7RVwCu/file18d444150b00': plot-1.webp</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">files</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "plot-1.webp"</span>
 </code></pre></div>
