@@ -1739,6 +1739,47 @@ test.describe("accessibility and robustness", () => {
     expect(errors).toEqual([]);
   });
 
+  test("a broken widget does not stop the reveal, hold Continue shut, or break the download", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/broken-payload-gated");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await expect(page.locator(".learnr2-widget-broken")).toHaveCount(1);
+    // Gating still happened: the second section is hidden behind a Continue
+    // that waits on the one good question, not on the broken one.
+    await expect(page.locator("#two")).toBeHidden();
+    const next = page.locator("#one .learnr2-continue");
+    await expect(next).toBeDisabled();
+    await expect(page.locator("#one .learnr2-continue-note")).toHaveText("Submit your answer above to continue.");
+    await page.locator("#one .learnr2-question-rendered input").first().check();
+    await page.locator("#one .learnr2-question-rendered .learnr2-submit").click();
+    await expect(next).toBeEnabled();
+    await next.click();
+    await expect(page.locator("#two")).toBeVisible();
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator(".learnr2-download-answers-btn").click();
+    const download = await downloadPromise;
+    const chunks = [];
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+    const contents = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    expect(contents.answers).toEqual([{ id: "one-1", answer: ["Yes"] }]);
+    expect(contents.progress).toEqual({ sections: 2, of: 2, answered: 1, of_questions: 1 });
+    expect(errors).toEqual([]);
+  });
+
+  test("the download errors and the Continue note are live regions", async ({ page }) => {
+    await page.goto("/progressive-download");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    for (const selector of [".learnr2-download-error", ".learnr2-download-link-error", ".learnr2-continue-note"]) {
+      const node = page.locator(selector).first();
+      await expect(node).toHaveAttribute("role", "status");
+      await expect(node).toHaveAttribute("aria-live", "polite");
+    }
+  });
+
   test("a submitted but empty text answer downloads as \"\", not null", async ({ page }) => {
     await page.goto("/download-answers");
     await page.locator("#learnr2-info-student-info-name").fill("Ada Lovelace");
@@ -1955,6 +1996,41 @@ test.describe("restoring a download (load_tutorial)", () => {
     await expect(page.locator("#exercise-1")).toBeVisible();
   });
 
+  test("a restore page replaces what was saved for the tutorial, and leaves other pages' keys alone", async ({ page }) => {
+    await page.goto("/progressive-sections-gated");
+    await page.evaluate(() => {
+      localStorage.clear();
+      const here = location.href.split("#")[0];
+      // Someone else's work on this tutorial: an answer and an exercise the
+      // restored file does not hold, and progress to the end.
+      localStorage.setItem("learnr2-" + here + "#exercise-1-1", JSON.stringify({ value: "the previous student's", submitted: true }));
+      localStorage.setItem("editor-" + here + "#webr-1-contents", "previous_code()");
+      localStorage.setItem("learnr2-" + here + "#progressive-sections", "99");
+      localStorage.setItem("learnr2-" + here + "-other#q", JSON.stringify({ value: "another page", submitted: true }));
+      localStorage.setItem("learnr2-device-id", "dev-kept");
+    });
+    await page.goto("/restore-gated");
+    await page.waitForURL("**/progressive-sections-gated");
+    const left = await page.evaluate(() => {
+      const here = location.href.split("#")[0];
+      return {
+        answer: localStorage.getItem("learnr2-" + here + "#exercise-1-1"),
+        code: localStorage.getItem("editor-" + here + "#webr-1-contents"),
+        restored: localStorage.getItem("learnr2-" + here + "#topic-one-1"),
+        other: localStorage.getItem("learnr2-" + here + "-other#q"),
+        device: localStorage.getItem("learnr2-device-id")
+      };
+    });
+    expect(left.answer).toBeNull();
+    expect(left.code).toBeNull();
+    expect(left.restored).not.toBeNull();
+    expect(left.other).not.toBeNull();
+    expect(left.device).toBe("dev-kept");
+    // Progress is the restored file's (through its last answer), not the old 99.
+    await expect(page.locator("#exercise-1")).toBeVisible();
+    await expect(page.locator("#section")).toBeHidden();
+  });
+
   const answersFile = (overrides) => ({
     name: "class-101-2026-11-08.json",
     mimeType: "application/json",
@@ -2005,8 +2081,53 @@ test.describe("restoring a download (load_tutorial)", () => {
     const chunks = [];
     for await (const chunk of await download.createReadStream()) chunks.push(chunk);
     const contents = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    expect(contents.loadedFrom).toEqual({ time: "abc", deviceId: null, fingerprint: null, name: "Ada Lovelace", email: "ada@example.com" });
+    // The loaded file carried no fingerprint, and the download says so.
+    expect(contents.loadedFrom).toEqual({ time: "abc", deviceId: null, fingerprint: null, name: "Ada Lovelace", email: "ada@example.com", verified: "missing" });
     expect(contents.fingerprint).toBe(sha256(canonicalSubmission(contents)));
+    expect(canonicalSubmission(contents)).toContain("loadedFrom=/missing");
+  });
+
+  // Load `file`, download again, and return the new file's provenance block.
+  async function loadThenDownload(page, file) {
+    await page.goto("/download-answers");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.locator(".learnr2-load-answers-input").setInputFiles(file);
+    const dialog = page.locator(".learnr2-confirm-dialog");
+    await Promise.all([page.waitForLoadState(), dialog.locator(".learnr2-confirm-dialog-confirm").click()]);
+    await expect(page.locator(".learnr2-info .learnr2-submit")).toHaveText("Edit");
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator(".learnr2-download-answers-btn").click();
+    const confirm = page.locator(".learnr2-confirm-dialog-confirm");
+    await Promise.race([confirm.click(), downloadPromise]).catch(() => {});
+    const download = await downloadPromise;
+    const chunks = [];
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  }
+
+  test("a file edited by hand and loaded back is marked in the next download; an untouched one is verified", async ({ page }) => {
+    const original = JSON.parse(answersFile({ metadata: { deviceId: "dev-1" }, progress: null, loadedFrom: null }).buffer.toString("utf8"));
+    original.fingerprint = sha256(canonicalSubmission(original));
+    const asFile = (obj) => ({ name: "mine.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(obj)) });
+
+    const clean = await loadThenDownload(page, asFile(original));
+    expect(clean.loadedFrom.verified).toBe("valid");
+    expect(clean.loadedFrom.fingerprint).toBe(original.fingerprint);
+    expect(clean.fingerprint).toBe(sha256(canonicalSubmission(clean)));
+
+    // The round trip that used to launder an edit: change an answer in the
+    // file, load it, download a fresh file with a fresh valid fingerprint.
+    const edited = JSON.parse(JSON.stringify(original));
+    edited.answers[1].answer = "The model answer, pasted in.";
+    const laundered = await loadThenDownload(page, asFile(edited));
+    expect(laundered.answers.find((a) => a.id === "reflection-locked").answer).toBe("The model answer, pasted in.");
+    expect(laundered.loadedFrom.verified).toBe("invalid");
+    expect(laundered.fingerprint).toBe(sha256(canonicalSubmission(laundered)));
+    // Deleting the verdict from the new file breaks its fingerprint.
+    const stripped = JSON.parse(JSON.stringify(laundered));
+    delete stripped.loadedFrom.verified;
+    expect(sha256(canonicalSubmission(stripped))).not.toBe(laundered.fingerprint);
   });
 
   test("a file from another tutorial is flagged, and cancelling changes nothing", async ({ page }) => {

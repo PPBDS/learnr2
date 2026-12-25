@@ -8,7 +8,8 @@ create_tutorial(name, dir, title = name, open = interactive())
 }
 \arguments{
 \item{name}{Name of the tutorial. Used for the directory and the \code{.qmd}
-file name, so it should be a valid file name (e.g. \code{"my-tutorial"}).}
+file name, so it must be a valid file name (e.g. \code{"my-tutorial"}), not
+a path.}
 
 \item{dir}{Parent directory in which to create the tutorial directory.
 Required: there is no default, so nothing is written anywhere you did

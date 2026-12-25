@@ -64,6 +64,19 @@ test_that("create_tutorial() validates name", {
   expect_error(create_tutorial("", dir = parent, open = FALSE), "single non-empty string")
   expect_error(create_tutorial(c("a", "b"), dir = parent, open = FALSE), "single non-empty string")
   expect_error(create_tutorial(1, dir = parent, open = FALSE), "single non-empty string")
+  # One path component: the location goes in `dir`.
+  for (bad in c("a/b", "a\\b", "..", ".")) {
+    expect_error(create_tutorial(bad, dir = parent, open = FALSE), "must be a file name, not a path")
+  }
+  expect_error(create_tutorial("ok", dir = parent, title = NA_character_, open = FALSE), "`title` must be")
+  expect_length(fs::dir_ls(parent), 0)
+})
+
+test_that("create_tutorial() writes a title with quotes or backslashes as valid YAML", {
+  parent <- withr::local_tempdir()
+  title <- 'Say "hi": a \\ b'
+  qmd <- suppressMessages(create_tutorial("quoted", dir = parent, title = title, open = FALSE))
+  expect_identical(rmarkdown::yaml_front_matter(qmd)$title, title)
 })
 
 test_that("create_tutorial() has no default dir: it never writes anywhere unnamed", {

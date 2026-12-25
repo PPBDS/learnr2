@@ -758,6 +758,10 @@
     var chunks = [];
     var startedAt = 0;
     var ticker = null;
+    // True from a Record click until the microphone is granted or refused.
+    // A second click in that gap used to ask again, and the first stream
+    // was then never released: the microphone stayed on.
+    var starting = false;
 
     function setError(message) {
       error.textContent = message;
@@ -841,8 +845,13 @@
     }
 
     function start() {
+      if (starting) {
+        return;
+      }
+      starting = true;
       clearError();
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (nextStream) {
+        starting = false;
         stream = nextStream;
         chunks = [];
         try {
@@ -875,6 +884,7 @@
         ticker = window.setInterval(tick, 250);
         refreshButton();
       }).catch(function (err) {
+        starting = false;
         var denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError" || err.name === "PermissionDeniedError");
         setError(t(denied ? "audio_denied" : "audio_failed"));
       });
@@ -1345,9 +1355,16 @@
   // A widget counts as received only once submitted, and not while it has
   // been reopened for editing. Shared by the Continue gate and the
   // download's checks, so they always agree.
+  // A widget whose payload can't be decoded (renderWidget() has marked it
+  // broken) is not pending: nothing can be submitted to it, so it must not
+  // hold Continue shut, and it must not throw here either, which used to
+  // stop the progressive reveal for the whole page.
   function widgetPending(node) {
     var isInfo = node.classList.contains("learnr2-info");
-    var data = decodeBase64Json(node.getAttribute(isInfo ? "data-learnr2-info" : "data-learnr2-question"));
+    var data = decodeAttr(node, isInfo ? "data-learnr2-info" : "data-learnr2-question");
+    if (!data) {
+      return false;
+    }
     var saved = loadState(data);
     if (isInfo) {
       return !(saved && saved.submitted);
@@ -1395,7 +1412,7 @@
       if (node.closest("section.d-none")) {
         hidden += 1;
       } else {
-        visible.push(decodeBase64Json(node.getAttribute("data-learnr2-question")).text);
+        visible.push(decodeAttr(node, "data-learnr2-question").text);
       }
     });
     return { visible: visible, hidden: hidden };
@@ -1406,8 +1423,12 @@
   // all questions.
   var gatedSections = [];
   function progressSummary() {
-    var questions = document.querySelectorAll(".learnr2-question[data-learnr2-question]");
-    var answered = Array.prototype.filter.call(questions, function (node) { return !widgetPending(node); }).length;
+    // Broken widgets are left out of both counts.
+    var questions = Array.prototype.filter.call(
+      document.querySelectorAll(".learnr2-question[data-learnr2-question]"),
+      function (node) { return !!decodeAttr(node, "data-learnr2-question"); }
+    );
+    var answered = questions.filter(function (node) { return !widgetPending(node); }).length;
     var revealed = gatedSections.filter(function (section) { return !section.classList.contains("d-none"); }).length;
     return {
       sections: gatedSections.length ? revealed : null,
@@ -1538,7 +1559,8 @@
   // The download ends with `fingerprint`: SHA-256 of a fixed text built from
   // what identifies the submission (time, device, loadedFrom, info,
   // answers), and `loadedFrom`: who the file this page was restored from
-  // belonged to, if it was (load_tutorial() or the Load Answers button).
+  // belonged to, if it was (load_tutorial() or the Load Answers button),
+  // and whether that file's own fingerprint still matched (`verified`).
   // Neither is a signature -- there is no server and no secret, and this
   // code is public -- so they do not *prevent* editing. They make a hand
   // edit to the name or an answer, or a deleted provenance block, show up
@@ -1549,24 +1571,34 @@
   var LOADED_FROM_ID = "loaded-from";
 
   function canonicalSubmission(payload) {
-    var from = payload.loadedFrom && typeof payload.loadedFrom.fingerprint === "string"
-      ? payload.loadedFrom.fingerprint : "";
+    // Tolerant of a file that is not a whole download (fingerprintState()
+    // runs this over whatever a reader loads): a missing time, device or
+    // info is "", as in canonical_submission().
+    var lf = payload.loadedFrom && typeof payload.loadedFrom === "object" ? payload.loadedFrom : {};
+    var from = typeof lf.fingerprint === "string" ? lf.fingerprint : "";
+    // `verified` joined the provenance block later; a file without it
+    // hashes as it always did.
+    if (typeof lf.verified === "string") {
+      from += "/" + lf.verified;
+    }
+    var str = function (v) { return typeof v === "string" ? v : ""; };
+    var info = payload.info && typeof payload.info === "object" ? payload.info : {};
     var p = payload.progress;
     var progress = p ? [p.sections, p.of, p.answered, p.of_questions].map(function (v) {
       return v === null || v === undefined ? "" : String(v);
     }).join("/") : "";
     var lines = [
       FINGERPRINT_HEADER,
-      "time=" + payload.time,
-      "device=" + payload.metadata.deviceId,
+      "time=" + str(payload.time),
+      "device=" + str(payload.metadata && payload.metadata.deviceId),
       "loadedFrom=" + from,
       "progress=" + progress
     ];
-    Object.keys(payload.info).sort().forEach(function (key) {
-      var v = payload.info[key];
+    Object.keys(info).sort().forEach(function (key) {
+      var v = info[key];
       lines.push("info." + key + "=" + (v === null || v === undefined ? "" : String(v)));
     });
-    payload.answers.forEach(function (a) {
+    (payload.answers || []).forEach(function (a) {
       var v = a.answer;
       var text = v === null || v === undefined ? "<null>"
         : Array.isArray(v) ? v.map(String).join("\u001f") : String(v);
@@ -1591,15 +1623,39 @@
     }
   }
 
+  // Does a loaded file's own fingerprint still match its content? "valid",
+  // "invalid", "missing" (it has none) or "unchecked" (no SubtleCrypto
+  // here). fingerprint_state() in R/submission.R is the same test.
+  async function fingerprintState(file) {
+    if (typeof file.fingerprint !== "string" || file.fingerprint === "") {
+      return "missing";
+    }
+    var actual = null;
+    try {
+      actual = await sha256Hex(canonicalSubmission(file));
+    } catch (e) {
+      return "invalid";
+    }
+    if (actual === null) {
+      return "unchecked";
+    }
+    return actual === file.fingerprint.toLowerCase() ? "valid" : "invalid";
+  }
+
   // What to remember about a file whose answers are being restored.
-  function provenanceOf(file) {
+  // `verified` is fingerprintState()'s verdict on it: without that, a file
+  // edited by hand, loaded and downloaded again came out with a fresh valid
+  // fingerprint and nothing to show for the edit. It is inside the hashed
+  // text (canonicalSubmission()), so it cannot be deleted quietly.
+  function provenanceOf(file, verified) {
     var str = function (v) { return typeof v === "string" ? v : null; };
     return {
       time: str(file.time),
       deviceId: str(file.metadata && file.metadata.deviceId),
       fingerprint: str(file.fingerprint),
       name: str(file.info && file.info.name),
-      email: str(file.info && file.info.email)
+      email: str(file.info && file.info.email),
+      verified: verified
     };
   }
 
@@ -1613,7 +1669,10 @@
     // reader confirmed, never half-typed edits.
     var info = {};
     document.querySelectorAll(".learnr2-info[data-learnr2-info]").forEach(function (node) {
-      var data = decodeBase64Json(node.getAttribute("data-learnr2-info"));
+      var data = decodeAttr(node, "data-learnr2-info");
+      if (!data) {
+        return;
+      }
       data.fields.forEach(function (field) {
         var value = infoFieldValue(data, field.key);
         info[field.key] = value ? value : null;
@@ -1640,7 +1699,10 @@
           }
           return;
         }
-        var data = decodeBase64Json(node.getAttribute("data-learnr2-question"));
+        var data = decodeAttr(node, "data-learnr2-question");
+        if (!data) {
+          return;
+        }
         var saved = loadState(data);
         answers.push({
           id: data.id,
@@ -1728,7 +1790,7 @@
 
   function buildDownloadButton(node, data) {
     var button = el("button", { type: "button", class: "learnr2-download-answers-btn", text: labelOr(data.label, "download_answers") });
-    var error = el("div", { class: "learnr2-download-error d-none" });
+    var error = makeStatus("learnr2-download-error");
     button.addEventListener("click", function () { downloadAnswers(data, error); });
     node.appendChild(button);
     node.appendChild(error);
@@ -1977,12 +2039,14 @@
         question += " " + t("load_answers_dropped", { n: plan.dropped.length, list: plan.dropped.join(", ") });
       }
       showConfirmDialog(question, t("load_answers")).then(function (confirmed) {
-        if (!confirmed) {
+        return confirmed ? fingerprintState(file) : null;
+      }).then(function (verified) {
+        if (verified === null) {
           return;
         }
         clearAllProgress();
         var ok = true;
-        plan.entries.push({ key: storageKey({ id: LOADED_FROM_ID }), value: provenanceOf(file), raw: false });
+        plan.entries.push({ key: storageKey({ id: LOADED_FROM_ID }), value: provenanceOf(file, verified), raw: false });
         plan.entries.forEach(function (entry) {
           try {
             window.localStorage.setItem(entry.key, entry.raw ? entry.value : JSON.stringify(entry.value));
@@ -2052,7 +2116,7 @@
     var downloadNode = document.querySelector(".learnr2-download-answers[data-learnr2-download]");
     var downloadData = downloadNode && decodeAttr(downloadNode, "data-learnr2-download");
     if (downloadData) {
-      var downloadError = el("div", { class: "learnr2-download-link-error d-none" });
+      var downloadError = makeStatus("learnr2-download-link-error");
       var download = el("button", { type: "button", class: "learnr2-download-link", text: t("download_answers_short") });
       download.addEventListener("click", function () { downloadAnswers(downloadData, downloadError); });
       children = [download, load, button, input, status, downloadError];
@@ -2314,7 +2378,7 @@
         }
         unlockThrough(unlocked, true);
       });
-      var note = el("div", { class: "learnr2-continue-note d-none" });
+      var note = makeStatus("learnr2-continue-note");
       var container = el("div", { class: "learnr2-continue-container" }, [button, note]);
 
       var anchor = continueButtonAnchor(current, next);

@@ -228,7 +228,11 @@ restore_entries <- function(answers, widgets, path = "the answers file") {
       deviceId = str_or_null(answers$metadata$deviceId),
       fingerprint = str_or_null(answers$fingerprint),
       name = str_or_null(answers$info$name),
-      email = str_or_null(answers$info$email)
+      email = str_or_null(answers$info$email),
+      # Whether the file was still as downloaded. Without it a file edited
+      # by hand, loaded and downloaded again came out with a fresh valid
+      # fingerprint and nothing to show for the edit.
+      verified = fingerprint_state(answers)
     )
   )
   if (length(unmatched) > 0) {
@@ -243,7 +247,12 @@ restore_entries <- function(answers, widgets, path = "the answers file") {
 }
 
 # A page that stores `entries` under the tutorial's own address and then
-# forwards to it. It sits next to the rendered tutorial, so its address is
+# forwards to it. It first removes everything already saved for that
+# address (the same keys Start Over clears, and what the Load Answers
+# button does before it stores a file), so a load is a restart from the
+# file: when it only added, a grader who loaded one student's file after
+# another's saw the first student's answers wherever the second had left a
+# question blank, and the first student's section progress. It sits next to the rendered tutorial, so its address is
 # the tutorial's plus RESTORE_FILE, which the script strips off.
 write_restore_page <- function(work_dir, entries) {
   json <- jsonlite::toJSON(entries, auto_unbox = TRUE, null = "null")
@@ -260,6 +269,14 @@ write_restore_page <- function(work_dir, entries) {
     "  var entries = JSON.parse(document.getElementById(\"learnr2-restore\").textContent);",
     paste0("  var pageUrl = window.location.href.split(\"#\")[0].replace(/", RESTORE_FILE,
            "(\\?.*)?$/, \"\");"),
+    "  var stale = [];",
+    "  for (var i = 0; i < window.localStorage.length; i++) {",
+    "    var k = window.localStorage.key(i);",
+    "    if (k && (k.indexOf(\"learnr2-\" + pageUrl + \"#\") === 0 || k.indexOf(\"editor-\" + pageUrl + \"#\") === 0)) {",
+    "      stale.push(k);",
+    "    }",
+    "  }",
+    "  stale.forEach(function (k) { window.localStorage.removeItem(k); });",
     "  entries.forEach(function (e) {",
     "    var key = e.prefix + pageUrl + \"#\" + e.id;",
     "    window.localStorage.setItem(key, e.raw ? e.value : JSON.stringify(e.value));",

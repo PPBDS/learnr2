@@ -296,7 +296,14 @@ test_that("canonical_submission() produces the pinned text, and sha256_text() ha
   expect_match(learnr2:::sha256_text(fingerprint_canonical), "^[0-9a-f]{64}$")
   # A loaded-from fingerprint is part of the text, so stripping it changes the hash.
   with_from <- utils::modifyList(fingerprint_fixture(), list(loadedFrom = list(fingerprint = "ff00")))
-  expect_match(learnr2:::canonical_submission(with_from), "loadedFrom=ff00", fixed = TRUE)
+  expect_match(learnr2:::canonical_submission(with_from), "loadedFrom=ff00\n", fixed = TRUE)
+  # So is its `verified` verdict, when the block has one (older files do not).
+  verified <- utils::modifyList(fingerprint_fixture(), list(loadedFrom = list(fingerprint = "ff00", verified = "invalid")))
+  expect_match(learnr2:::canonical_submission(verified), "loadedFrom=ff00/invalid\n", fixed = TRUE)
+  no_print <- utils::modifyList(fingerprint_fixture(), list(loadedFrom = list(verified = "missing")))
+  expect_match(learnr2:::canonical_submission(no_print), "loadedFrom=/missing\n", fixed = TRUE)
+  # A file that is not a whole download still has a canonical text.
+  expect_match(learnr2:::canonical_submission(list(answers = list())), "time=\ndevice=\nloadedFrom=\nprogress=$")
 })
 
 write_fingerprinted <- function(dir, tamper = identity, fingerprint = TRUE) {
@@ -339,6 +346,79 @@ test_that("check_submission() tells a pristine file from an edited one, and repo
   expect_message(res <- check_submission(with_from), "Loaded from: .*by Carol <c@x.org> on device dev-0 -- a DIFFERENT device")
   expect_equal(res$fingerprint, "valid")
   expect_equal(res$loaded_from$name, "Carol")
+})
+
+test_that("fingerprint_state() gives the four-way verdict, and check_submission() reports an edited source file", {
+  skip_if_not(exists("sha256sum", asNamespace("tools")), "tools::sha256sum() needs R >= 4.5")
+  file <- fingerprint_fixture()
+  expect_identical(learnr2:::fingerprint_state(file), "missing")
+  file$fingerprint <- learnr2:::sha256_text(learnr2:::canonical_submission(file))
+  expect_identical(learnr2:::fingerprint_state(file), "valid")
+  file$fingerprint <- toupper(file$fingerprint)
+  expect_identical(learnr2:::fingerprint_state(file), "valid")
+  file$answers[[2]]$answer <- "Copied."
+  expect_identical(learnr2:::fingerprint_state(file), "invalid")
+
+  dir <- withr::local_tempdir()
+  from <- list(time = "abc", deviceId = "dev-1", fingerprint = "ff00", name = "Ada", email = "a@x.org")
+  loaded <- function(verified) write_fingerprinted(dir, function(f) {
+    f$loadedFrom <- c(from, list(verified = verified))
+    f$fingerprint <- learnr2:::sha256_text(learnr2:::canonical_submission(f))
+    f
+  })
+  expect_message(res <- check_submission(loaded("invalid")), "that file had been EDITED after it was downloaded")
+  expect_equal(res$fingerprint, "valid")
+  expect_equal(res$loaded_from$verified, "invalid")
+  expect_message(check_submission(loaded("missing")), "that file carried no fingerprint")
+  msgs <- testthat::capture_messages(check_submission(loaded("valid")))
+  expect_false(any(grepl("EDITED|no fingerprint", msgs)))
+  # Stripping the verdict from the file breaks the fingerprint.
+  stripped <- write_fingerprinted(dir, function(f) {
+    f$loadedFrom <- c(from, list(verified = "invalid"))
+    f$fingerprint <- learnr2:::sha256_text(learnr2:::canonical_submission(f))
+    f$loadedFrom$verified <- NULL
+    f
+  })
+  expect_equal(suppressMessages(check_submission(stripped))$fingerprint, "invalid")
+})
+
+test_that("check_submission() calls a device different only when both ids are known", {
+  dir <- withr::local_tempdir()
+  path <- file.path(dir, "f.json")
+  write <- function(from) jsonlite::write_json(
+    list(time = "abc", info = list(name = "Ada"), metadata = list(deviceId = "dev-1"),
+         answers = list(), loadedFrom = from), path, auto_unbox = TRUE, null = "null")
+  write(list(name = "Ada"))
+  expect_false(any(grepl("DIFFERENT", testthat::capture_messages(check_submission(path)))))
+  write(list(name = "Ada", deviceId = "dev-1"))
+  expect_false(any(grepl("DIFFERENT", testthat::capture_messages(check_submission(path)))))
+  write(list(name = "Ada", deviceId = "dev-2"))
+  expect_message(check_submission(path), "a DIFFERENT device")
+})
+
+test_that("extract_submission_media() never writes outside `dir`, whatever the file's ids and types say", {
+  root <- withr::local_tempdir()
+  inner <- file.path(root, "a", "b")
+  dir.create(inner, recursive = TRUE)
+  path <- file.path(inner, "evil.json")
+  b64 <- jsonlite::base64_enc(charToRaw("x"))
+  jsonlite::write_json(list(answers = list(
+    list(id = "../../", answer = paste0("data:image/rprofile;base64,", b64)),
+    list(id = "../../../escaped", answer = paste0("data:image/png;base64,", b64)),
+    list(id = "..\\..\\up", answer = paste0("data:audio/webm;base64,", b64)),
+    list(id = "same", answer = paste0("data:image/png;base64,", b64)),
+    list(id = "same", answer = paste0("data:image/png;base64,", b64)),
+    list(id = "ok_id-1", answer = paste0("data:image/..;base64,", b64))
+  )), path, auto_unbox = TRUE)
+
+  files <- extract_submission_media(path, quiet = TRUE)
+  expect_identical(basename(files), c("answer.rprofile", "escaped.png", "up.webm", "same.png", "same-1.png", "ok_id-1.bin"))
+  # Named by the ids as the file gives them, written only inside the directory.
+  expect_identical(names(files)[1:2], c("../../", "../../../escaped"))
+  out <- file.path(inner, "evil")
+  expect_setequal(list.files(root, recursive = TRUE, all.files = TRUE),
+                  c("a/b/evil.json", file.path("a/b/evil", basename(files))))
+  expect_true(all(dirname(normalizePath(files, winslash = "/")) == normalizePath(out, winslash = "/")))
 })
 
 test_that("check_submission() counts screenshots and recordings, and extract_submission_media() writes them out", {

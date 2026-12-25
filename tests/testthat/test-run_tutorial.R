@@ -337,9 +337,9 @@ test_that("serving writes a root index.html that forwards to the launched tutori
   index <- fs::path(out_parent, "index.html")
   expect_true(fs::file_exists(index))
   html <- paste(readLines(index), collapse = "\n")
-  expect_match(html, 'http-equiv="refresh" content="0; url=/learnr2/hello-learnr2/"', fixed = TRUE)
-  expect_match(html, 'href="/learnr2/hello-learnr2/"', fixed = TRUE)
-  expect_match(html, 'href="/other.pkg/older/">An &lt;older&gt; one', fixed = TRUE)
+  expect_match(html, 'http-equiv="refresh" content="0; url=learnr2/hello-learnr2/"', fixed = TRUE)
+  expect_match(html, 'href="learnr2/hello-learnr2/"', fixed = TRUE)
+  expect_match(html, 'href="other.pkg/older/">An &lt;older&gt; one', fixed = TRUE)
   # Newest render first.
   expect_lt(regexpr("hello-learnr2/\">", html, fixed = TRUE), regexpr("other.pkg/older", html, fixed = TRUE))
 })
@@ -357,7 +357,7 @@ test_that("the root index is rewritten when a running server is reused", {
   suppressMessages(
     run_tutorial("hello-learnr2", package = "learnr2", output_dir = out_parent, open = TRUE)
   )
-  expect_match(paste(readLines(index), collapse = "\n"), "url=/learnr2/hello-learnr2/", fixed = TRUE)
+  expect_match(paste(readLines(index), collapse = "\n"), "url=learnr2/hello-learnr2/", fixed = TRUE)
 })
 
 test_that("rendered_tutorials() reads only <root>/<package>/<name>/ stamps and tolerates bad ones", {
@@ -492,8 +492,8 @@ test_that("run_tutorial(open = TRUE) serves a root that forwards to the tutorial
 
   # The bare port -- what a port-forwarding notification opens -- must not 404.
   expect_identical(seen$root$status, 200L)
-  expect_match(seen$root$body, 'content="0; url=/learnr2/hello-learnr2/"', fixed = TRUE)
-  expect_match(seen$root$body, 'href="/learnr2/hello-learnr2/"', fixed = TRUE)
+  expect_match(seen$root$body, 'content="0; url=learnr2/hello-learnr2/"', fixed = TRUE)
+  expect_match(seen$root$body, 'href="learnr2/hello-learnr2/"', fixed = TRUE)
   # The forward target is the rendered tutorial.
   expect_identical(seen$tutorial$status, 200L)
   expect_match(seen$tutorial$body, "stub")
@@ -543,8 +543,8 @@ test_that("a second run_tutorial() against a live server reuses it and refreshes
   )
   root <- http_get(paste0(base, "/"))
   expect_identical(root$status, 200L)
-  expect_match(root$body, 'url=/learnr2/hello-learnr2/"', fixed = TRUE)
-  expect_match(root$body, 'href="/other.tutorials/intro/"', fixed = TRUE)
+  expect_match(root$body, 'url=learnr2/hello-learnr2/"', fixed = TRUE)
+  expect_match(root$body, 'href="other.tutorials/intro/"', fixed = TRUE)
   expect_identical(http_get(paste0(base, "/other.tutorials/intro/"))$status, 200L)
   expect_identical(http_get(paste0(base, "/learnr2/hello-learnr2/"))$status, 200L)
 })

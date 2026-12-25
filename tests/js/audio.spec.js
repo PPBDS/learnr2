@@ -23,6 +23,36 @@ test.describe("voice recording (allow_audio)", () => {
     return null;
   });
 
+  test("a second Record click while the microphone is being asked for does not ask again", async ({ page }) => {
+    await page.goto("/reflection-audio");
+    // Hold the permission answer back, as a real prompt does, and count the asks.
+    await page.evaluate(() => {
+      const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      window.asks = 0;
+      window.stopped = 0;
+      navigator.mediaDevices.getUserMedia = (c) => {
+        window.asks += 1;
+        return new Promise((resolve) => setTimeout(resolve, 400)).then(() => real(c)).then((stream) => {
+          stream.getTracks().forEach((track) => {
+            const stop = track.stop.bind(track);
+            track.stop = () => { window.stopped += 1; stop(); };
+          });
+          return stream;
+        });
+      };
+    });
+    const button = page.locator(".learnr2-audio-record");
+    await button.click();
+    await button.click();
+    await expect(button).toHaveText("Stop");
+    expect(await page.evaluate(() => window.asks)).toBe(1);
+    await page.waitForTimeout(300);
+    await button.click();
+    await expect(button).toHaveText("Record again");
+    // Every track that was opened was released.
+    expect(await page.evaluate(() => window.stopped)).toBe(1);
+  });
+
   test("Record, Stop and Submit store the recording as a data URL, which survives a reload behind Edit Answer", async ({ page }) => {
     await page.goto("/reflection-audio");
     await expect(page.locator("textarea")).toBeHidden();

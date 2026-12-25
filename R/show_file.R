@@ -164,7 +164,7 @@ show_file <- function(path, start = 1, end = NULL, pattern = NULL, chunk = "auto
 
   # Cached pagedtable output (see strip_pagedtable_html()) goes first, so
   # every path below sees source text; then trailing blank lines.
-  contents <- strip_pagedtable_html(readLines(path))
+  contents <- strip_pagedtable_html(readLines(path, warn = FALSE))
   while (length(contents) > 0 && contents[length(contents)] == "") {
     contents <- contents[-length(contents)]
   }

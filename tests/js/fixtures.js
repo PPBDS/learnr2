@@ -555,6 +555,16 @@ FIXTURES["broken-payload"] = [
     answers: [answer("Yes", true), answer("No")] }))
 ];
 
+// The same broken widget inside a gated tutorial with a download button:
+// the reveal, the Continue gate and the download must all work around it.
+FIXTURES["broken-payload-gated"] = [
+  sectionBlock("one", 2, "One",
+    '<div class="learnr2-question" data-learnr2-question="not*base64*at*all"><noscript></noscript></div>\n' +
+    questionBlock(question({ id: "one-1", text: "Good one?", type: "single",
+      answers: [answer("Yes", true), answer("No")] }))),
+  sectionBlock("two", 2, "Two", "<p>Second.</p>\n" + downloadBlock(downloadButton({ filenamePrefix: "broken" })))
+];
+
 FIXTURES["links"] = [
   '<p><a id="ext" href="https://example.com/">external</a>' +
   ' <a id="rel" href="other-page.html">same site</a>' +
@@ -642,6 +652,10 @@ FIXTURES["restore-gated"] = [
   "<script>(function () {" +
   'var entries = JSON.parse(document.getElementById("learnr2-restore").textContent);' +
   'var pageUrl = window.location.origin + "/progressive-sections-gated";' +
+  'var stale = [];' +
+  'for (var i = 0; i < window.localStorage.length; i++) { var k = window.localStorage.key(i);' +
+  ' if (k && (k.indexOf("learnr2-" + pageUrl + "#") === 0 || k.indexOf("editor-" + pageUrl + "#") === 0)) { stale.push(k); } }' +
+  'stale.forEach(function (k) { window.localStorage.removeItem(k); });' +
   'entries.forEach(function (e) { window.localStorage.setItem(e.prefix + pageUrl + "#" + e.id, e.raw ? e.value : JSON.stringify(e.value)); });' +
   "window.location.replace(pageUrl);" +
   "})();</script>\n"

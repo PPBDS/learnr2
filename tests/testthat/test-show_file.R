@@ -391,3 +391,9 @@ test_that("fence_label() parses the header forms show_file() documents", {
   expect_equal(fl("```{python plot}"), "plot")
   expect_equal(fl("```{bash}"), "")
 })
+
+test_that("show_file() does not warn about a file with no final newline", {
+  path <- withr::local_tempfile(fileext = ".txt")
+  cat("first\nlast", file = path)
+  expect_no_warning(expect_output(show_file(path), "first\nlast"))
+})

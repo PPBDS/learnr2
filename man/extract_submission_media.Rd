@@ -10,13 +10,16 @@ extract_submission_media(path, dir = NULL, quiet = FALSE)
 \item{path}{Path to a JSON file downloaded via \code{\link[=download_answers_button]{download_answers_button()}}.}
 
 \item{dir}{Directory to write into, created if needed. Defaults to a
-directory named after the file, beside it.}
+directory named after the file, beside it. Every file is written
+directly inside it: the question id is reduced to letters, digits,
+\verb{_} and \code{-} for the file name, since the id comes from the student's
+file.}
 
 \item{quiet}{If \code{FALSE}, the default, say what was written.}
 }
 \value{
 Invisibly, a character vector of the files written, named by
-question id. Empty when the file holds no media.
+question id (as the file gives it). Empty when the file holds no media.
 }
 \description{
 A pasted screenshot (\code{\link[=question]{question()}}'s \code{allow_image}) or a voice recording

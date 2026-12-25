@@ -14,14 +14,42 @@
   rendered, or with `options(learnr2.student_info = )` in a session that
   calls `run_tutorial()`. An author can pin them with a bare vector of keys,
   `student_info(c("name", "email", "id"))`, keeping the translated labels.
+* `extract_submission_media()` writes every file directly inside `dir`. The
+  file name came straight from the answer's `id` in the student's file, so
+  an id such as `../../` wrote outside the directory; ids are now reduced to
+  letters, digits, `_` and `-`, and repeated ids no longer overwrite each
+  other.
+* `load_tutorial()` replaces what the browser had saved for the tutorial,
+  as its help said and as the Load Answers button does. It used to add to
+  it, so loading one student's file after another's showed the first
+  student's answers wherever the second had left a question blank.
+* A download from a page restored from a file records, in
+  `loadedFrom$verified`, whether that file's own fingerprint still matched
+  when it was loaded, and `check_submission()` says when it did not. A file
+  edited by hand, loaded and downloaded again used to come out with a valid
+  fingerprint and no sign of the edit. Files downloaded before this change
+  check as they always did.
+* `create_tutorial()` writes a title containing `"` or `\` as valid YAML, and
+  refuses a `name` that is a path rather than a file name.
+* `show_file()` no longer warns about a file with no final newline.
+* `check_submission()` calls the source file's device different only when
+  both device ids are known.
+* The page `run_tutorial()` serves at the root of its port links to the
+  tutorials relatively, so it works behind a proxy that serves the port
+  under a path prefix.
+* A second click on Record while the browser is still asking for the
+  microphone no longer opens a second stream that is never released.
+* A widget whose payload cannot be decoded no longer stops the Continue
+  buttons, the section reveal or the download for the rest of the page.
+* The download errors and the note under a disabled Continue are announced
+  by screen readers.
 * Spanish translation of the interface (`lang: es`), contributed by
   @ganthonyr19 (#9).
 * The vignette "Tutorials in the Age of AI" has moved out of the package, to
   `philosophy.md` in the making-tutorials repository
   <https://github.com/learnr2-tutorials/making-tutorials>, beside the guide
   built on it. How a tutorial should teach is not the package's business.
-  "Translating learnr Tutorials" remains the reference for the file format,
-  and a website-only page at the old address points to the essay's new home.
+  "Translating learnr Tutorials" remains the reference for the file format.
 
 # learnr2 0.2.0
 

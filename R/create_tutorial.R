@@ -10,7 +10,8 @@
 #' default; delete either section if a given tutorial doesn't need it.
 #'
 #' @param name Name of the tutorial. Used for the directory and the `.qmd`
-#'   file name, so it should be a valid file name (e.g. `"my-tutorial"`).
+#'   file name, so it must be a valid file name (e.g. `"my-tutorial"`), not
+#'   a path.
 #' @param dir Parent directory in which to create the tutorial directory.
 #'   Required: there is no default, so nothing is written anywhere you did
 #'   not name. Pass `"."` for the current working directory.
@@ -33,6 +34,13 @@ create_tutorial <- function(name,
                             title = name,
                             open = interactive()) {
   check_string(if (missing(name)) NULL else name, "name")
+  # `name` becomes a directory and a file name, so it must be one path
+  # component: "a/b" used to fail later with "cannot open the connection".
+  if (grepl("[/\\\\]", name) || name %in% c(".", "..")) {
+    stop("`name` must be a file name, not a path: it names the tutorial's ",
+         "directory and its .qmd. Put the location in `dir`.", call. = FALSE)
+  }
+  check_string(title, "title")
   check_dir_arg(dir, missing(dir))
 
   tutorial_dir <- fs::path(fs::path_abs(dir), name)
@@ -47,7 +55,7 @@ create_tutorial <- function(name,
     system.file("templates", "tutorial.qmd", package = "learnr2"),
     encoding = "UTF-8"
   )
-  contents <- gsub("{{title}}", title, template, fixed = TRUE)
+  contents <- gsub("{{title}}", yaml_escape(title), template, fixed = TRUE)
   contents <- gsub("{{name}}", name, contents, fixed = TRUE)
 
   qmd <- fs::path(tutorial_dir, name, ext = "qmd")
@@ -60,6 +68,14 @@ create_tutorial <- function(name,
     open_file(qmd)
   }
   invisible(qmd)
+}
+
+# `x` for the inside of a double-quoted YAML scalar, which is how the
+# template writes the title. A title with a `"` in it used to produce a
+# header Quarto could not parse.
+yaml_escape <- function(x) {
+  x <- gsub("\\", "\\\\", x, fixed = TRUE)
+  gsub("\"", "\\\"", x, fixed = TRUE)
 }
 
 # Best-effort open of a file in the user's editor, with no IDE package

@@ -81,7 +81,10 @@ compares. \code{loadedFrom} is \code{null} unless the page was restored from an
 earlier download (\code{\link[=load_tutorial]{load_tutorial()}} or the page's Load Answers button),
 in which case it records that file's \code{time}, device id, fingerprint,
 name and email, so a resubmission can be traced to the file it grew
-from. Neither is a signature: everything runs in the reader's browser
+from, and \code{verified}: whether that file's own fingerprint still matched
+when it was loaded (\code{"valid"}, \code{"invalid"}, \code{"missing"} or
+\code{"unchecked"}). A file edited by hand and loaded back in therefore
+leaves \code{verified: "invalid"} in every later download. Neither is a signature: everything runs in the reader's browser
 with no secret, so a reader who reads the code can regenerate both. They
 make the common case, a copied file with the name changed, visible; they
 do not make the file tamper-proof.

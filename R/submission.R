@@ -260,7 +260,10 @@ print.learnr2_info <- function(x, ...) print_widget(x)
 #' earlier download ([load_tutorial()] or the page's Load Answers button),
 #' in which case it records that file's `time`, device id, fingerprint,
 #' name and email, so a resubmission can be traced to the file it grew
-#' from. Neither is a signature: everything runs in the reader's browser
+#' from, and `verified`: whether that file's own fingerprint still matched
+#' when it was loaded (`"valid"`, `"invalid"`, `"missing"` or
+#' `"unchecked"`). A file edited by hand and loaded back in therefore
+#' leaves `verified: "invalid"` in every later download. Neither is a signature: everything runs in the reader's browser
 #' with no secret, so a reader who reads the code can regenerate both. They
 #' make the common case, a copied file with the name changed, visible; they
 #' do not make the file tamper-proof.
@@ -484,7 +487,11 @@ encode_submission_time <- function(when) {
 #' recomputes the fingerprint from the file's own `time`, device id,
 #' `loadedFrom`, info fields and answers and says whether it still matches,
 #' then reports where the file came from. A file whose name or answers were
-#' edited by hand after downloading fails the check. It is not proof of
+#' edited by hand after downloading fails the check. So does a file edited
+#' and then loaded back into the tutorial to be downloaded afresh: the
+#' load checks the file it is given and records the result in `loadedFrom`
+#' as `verified`, and the summary says when that earlier file had been
+#' edited. It is not proof of
 #' anything: the scheme runs in the browser with no secret, so a reader who
 #' studies `quiz.js` can regenerate a fingerprint. It catches the ordinary
 #' case, a copied file with the name changed, and makes a resubmission
@@ -500,7 +507,9 @@ encode_submission_time <- function(when) {
 #'   got: sections revealed and questions answered, as a list, or `NULL`),
 #'   `fingerprint` (one of `"valid"`, `"invalid"`, `"missing"`,
 #'   `"unchecked"`), `loaded_from` (the file's provenance block as a
-#'   list, or `NULL`), `screenshots` and `recordings` (how many answers
+#'   list, or `NULL`; its `verified` is the same four-way verdict on the
+#'   file the page was restored from, absent in files from before learnr2
+#'   recorded it), `screenshots` and `recordings` (how many answers
 #'   are pasted images and voice recordings). Also prints a summary.
 #' @seealso [submission_time()], [load_tutorial()],
 #'   [extract_submission_media()].
@@ -513,15 +522,7 @@ check_submission <- function(path) {
   file <- read_answers_file(path)
   info <- file$info %||% list()
   device <- file$metadata$deviceId
-  state <- if (!is_string(file$fingerprint)) {
-    "missing"
-  } else if (!exists("sha256sum", asNamespace("tools"))) {
-    "unchecked"
-  } else if (identical(sha256_text(canonical_submission(file)), tolower(file$fingerprint))) {
-    "valid"
-  } else {
-    "invalid"
-  }
+  state <- fingerprint_state(file)
   when <- if (is_string(file$time)) decode_submission_time(file$time) else NULL
   from <- if (is.list(file$loadedFrom)) file$loadedFrom else NULL
   progress <- if (is.list(file$progress)) file$progress else NULL
@@ -551,7 +552,18 @@ check_submission <- function(path) {
       if (is.null(from_when)) "at an unknown time" else format(from_when, "%Y-%m-%d %H:%M:%S UTC", tz = "UTC"),
       " by ", from$name %||% "(no name)", " <", from$email %||% "no email", ">",
       " on device ", from$deviceId %||% "(unknown)",
-      if (!identical(from$deviceId, device)) " -- a DIFFERENT device from this download" else ""
+      # Only when both are known: a block with no device id is not evidence
+      # of another device.
+      if (is_string(from$deviceId) && is_string(device) && !identical(from$deviceId, device)) {
+        " -- a DIFFERENT device from this download"
+      } else {
+        ""
+      },
+      switch(if (is_string(from$verified)) from$verified else "",
+        invalid = " -- that file had been EDITED after it was downloaded",
+        missing = " -- that file carried no fingerprint",
+        ""
+      )
     ))
   } else {
     lines <- c(lines, "Loaded from: nothing (a fresh run of the tutorial)")
@@ -599,10 +611,13 @@ MEDIA_EXTENSIONS <- c(
 #'
 #' @param path Path to a JSON file downloaded via [download_answers_button()].
 #' @param dir Directory to write into, created if needed. Defaults to a
-#'   directory named after the file, beside it.
+#'   directory named after the file, beside it. Every file is written
+#'   directly inside it: the question id is reduced to letters, digits,
+#'   `_` and `-` for the file name, since the id comes from the student's
+#'   file.
 #' @param quiet If `FALSE`, the default, say what was written.
 #' @return Invisibly, a character vector of the files written, named by
-#'   question id. Empty when the file holds no media.
+#'   question id (as the file gives it). Empty when the file holds no media.
 #' @seealso [check_submission()].
 #' @export
 #' @examples
@@ -627,7 +642,7 @@ extract_submission_media <- function(path, dir = NULL, quiet = FALSE) {
   dir.create(dir, showWarnings = FALSE, recursive = TRUE)
   ext <- MEDIA_EXTENSIONS[media$mime]
   ext[is.na(ext)] <- sub("^[a-z]+/", "", media$mime[is.na(ext)])
-  files <- file.path(dir, paste0(media$id, ".", ext))
+  files <- file.path(dir, paste0(media_file_stem(media$id), ".", media_file_ext(ext)))
   for (i in seq_len(nrow(media))) {
     writeBin(jsonlite::base64_dec(media$base64[i]), files[i])
   }
@@ -639,14 +654,55 @@ extract_submission_media <- function(path, dir = NULL, quiet = FALSE) {
   invisible(files)
 }
 
+# File names for extract_submission_media(). The id and the mime type both
+# come from the student's file, so neither may steer where a file is
+# written: an id of "../../" with the type "image/rprofile" once wrote
+# `.rprofile` two directories above `dir`, which is the grader's home
+# directory for a file in ~/Downloads. Ids keep letters, digits, `_` and
+# `-` (every real id is such a slug already); anything else, a dot or a
+# path separator included, becomes `-`. Repeated ids get a numeric suffix
+# instead of overwriting each other.
+media_file_stem <- function(ids) {
+  stems <- gsub("[^A-Za-z0-9_-]+", "-", ids)
+  stems <- gsub("^-+|-+$", "", stems)
+  stems[!nzchar(stems)] <- "answer"
+  make.unique(stems, sep = "-")
+}
+
+media_file_ext <- function(ext) {
+  ext <- gsub("[^a-z0-9-]+", "", tolower(unname(ext)))
+  ext <- gsub("^-+|-+$", "", ext)
+  ext[!nzchar(ext)] <- "bin"
+  ext
+}
+
+# Does a parsed download's `fingerprint` match its content? "valid",
+# "invalid", "missing" (no fingerprint in the file) or "unchecked" (this R
+# has no tools::sha256sum(), which arrived in 4.5.0). Used by
+# check_submission() for the file in hand and by restore_entries() for the
+# file being loaded; fingerprintState() in quiz.js is the same test.
+fingerprint_state <- function(file) {
+  if (!is_string(file$fingerprint)) {
+    "missing"
+  } else if (!exists("sha256sum", asNamespace("tools"))) {
+    "unchecked"
+  } else if (identical(sha256_text(canonical_submission(file)), tolower(file$fingerprint))) {
+    "valid"
+  } else {
+    "invalid"
+  }
+}
+
 # The text the fingerprint hashes. Mirrors canonicalSubmission() in quiz.js
-# line for line: header, time, device, the loaded-from file's fingerprint,
+# line for line: header, time, device, the loaded-from file's fingerprint
+# (followed by "/" and its `verified` state when the block records one;
+# files from before `verified` have none and hash as they always did),
 # progress as sections/of/answered/of_questions, the info fields in byte
 # order of their keys (JavaScript sorts by code unit; `method = "radix"`
 # does the same, not the session locale), then every answer in file order
 # -- an array joined with U+001F, a missing answer as "<null>".
 canonical_submission <- function(file) {
-  info <- file$info %||% list()
+  info <- if (is.list(file$info)) file$info else list()
   from <- file$loadedFrom
   p <- file$progress
   progress <- if (is.list(p)) {
@@ -658,12 +714,13 @@ canonical_submission <- function(file) {
   }
   lines <- c(
     "learnr2-fingerprint-v1",
-    paste0("time=", file$time %||% ""),
-    paste0("device=", file$metadata$deviceId %||% ""),
-    paste0("loadedFrom=", if (is.list(from) && is_string(from$fingerprint)) from$fingerprint else ""),
+    paste0("time=", if (is_string(file$time)) file$time else ""),
+    paste0("device=", if (is_string(file$metadata$deviceId)) file$metadata$deviceId else ""),
+    paste0("loadedFrom=", if (is.list(from) && is_string(from$fingerprint)) from$fingerprint else "",
+           if (is.list(from) && is_string(from$verified)) paste0("/", from$verified) else ""),
     paste0("progress=", progress)
   )
-  for (key in sort(names(info), method = "radix")) {
+  for (key in sort(as.character(names(info)), method = "radix")) {
     lines <- c(lines, paste0("info.", key, "=", if (is.null(info[[key]])) "" else as.character(info[[key]])))
   }
   for (a in file$answers) {

@@ -15,7 +15,9 @@ Invisibly, a list: \code{time} (POSIXct, UTC, or \code{NULL}), \code{name},
 got: sections revealed and questions answered, as a list, or \code{NULL}),
 \code{fingerprint} (one of \code{"valid"}, \code{"invalid"}, \code{"missing"},
 \code{"unchecked"}), \code{loaded_from} (the file's provenance block as a
-list, or \code{NULL}), \code{screenshots} and \code{recordings} (how many answers
+list, or \code{NULL}; its \code{verified} is the same four-way verdict on the
+file the page was restored from, absent in files from before learnr2
+recorded it), \code{screenshots} and \code{recordings} (how many answers
 are pasted images and voice recordings). Also prints a summary.
 }
 \description{
@@ -25,7 +27,11 @@ page it came from had been restored from an earlier download. This
 recomputes the fingerprint from the file's own \code{time}, device id,
 \code{loadedFrom}, info fields and answers and says whether it still matches,
 then reports where the file came from. A file whose name or answers were
-edited by hand after downloading fails the check. It is not proof of
+edited by hand after downloading fails the check. So does a file edited
+and then loaded back into the tutorial to be downloaded afresh: the
+load checks the file it is given and records the result in \code{loadedFrom}
+as \code{verified}, and the summary says when that earlier file had been
+edited. It is not proof of
 anything: the scheme runs in the browser with no secret, so a reader who
 studies \code{quiz.js} can regenerate a fingerprint. It catches the ordinary
 case, a copied file with the name changed, and makes a resubmission

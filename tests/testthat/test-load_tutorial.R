@@ -81,6 +81,19 @@ test_that("restore_entries() rebuilds quiz.js's saved shapes and drops what matc
   expect_equal(by_id[["loaded-from"]]$value$time, "abc")
   expect_equal(by_id[["loaded-from"]]$value$name, "Ada")
   expect_null(by_id[["loaded-from"]]$value$fingerprint)
+  # ...with a verdict on the file itself: none here, since it has no fingerprint.
+  expect_equal(by_id[["loaded-from"]]$value$verified, "missing")
+  if (exists("sha256sum", asNamespace("tools"))) {
+    signed <- answers
+    signed$fingerprint <- learnr2:::sha256_text(learnr2:::canonical_submission(signed))
+    verdict <- function(file) {
+      e <- suppressWarnings(learnr2:::restore_entries(file, w))
+      e[[length(e)]]$value$verified
+    }
+    expect_equal(verdict(signed), "valid")
+    signed$answers[[3]]$answer <- "Edited by hand."
+    expect_equal(verdict(signed), "invalid")
+  }
   expect_equal(by_id[["intro-1"]]$value, list(selected = list("a")))
   expect_equal(by_id[["intro-2"]]$value, list(value = "yes"))
   expect_equal(by_id[["intro-3"]]$value, list(value = "Because.", submitted = TRUE))
@@ -108,6 +121,11 @@ test_that("write_restore_page() stores the entries under the page's own address 
   expect_match(page, 'id="learnr2-restore"', fixed = TRUE)
   expect_match(page, "learnr2-restore.html", fixed = TRUE)
   expect_match(page, "window.location.replace(pageUrl)", fixed = TRUE)
+  # Everything saved for the tutorial is removed before the entries go in,
+  # so a load replaces rather than merges (the browser side of this is in
+  # tests/js, "a restore page replaces what was saved").
+  expect_match(page, 'k.indexOf("learnr2-" + pageUrl + "#") === 0 || k.indexOf("editor-" + pageUrl + "#") === 0', fixed = TRUE)
+  expect_true(regexpr("removeItem", page, fixed = TRUE) < regexpr("setItem", page, fixed = TRUE))
   expect_false(grepl("</script>x", page, fixed = TRUE))  # escaped, cannot close the block
 })
 

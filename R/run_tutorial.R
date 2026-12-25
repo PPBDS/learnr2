@@ -454,11 +454,14 @@ remove_server_marker <- function(root) {
 # port -- is forwarded to the tutorial launched most recently, with every
 # other rendered tutorial linked underneath in case that was not the one
 # they wanted. Rewritten on every launch so the forward always points at the
-# latest one. Without it httpuv answers the root with a bare 404.
+# latest one. Without it httpuv answers the root with a bare 404. Links are
+# relative to the page, not to the host: "/pkg/name/" would leave the
+# server altogether behind a proxy that serves the port under a path
+# prefix, as RStudio Server and JupyterHub do.
 write_root_index <- function(root, package, name) {
-  target <- sprintf("/%s/%s/", package, name)
+  target <- sprintf("%s/%s/", package, name)
   items <- vapply(rendered_tutorials(root), function(t) {
-    sprintf('<li><a href="/%s/%s/">%s</a> <small>(%s)</small></li>',
+    sprintf('<li><a href="%s/%s/">%s</a> <small>(%s)</small></li>',
             t$package, t$name, html_escape(t$title), html_escape(t$package))
   }, character(1))
   page <- c(
