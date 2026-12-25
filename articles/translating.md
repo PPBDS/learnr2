@@ -122,6 +122,15 @@ learnr2::student_info()
 ```
 ````
 
+Leave
+[`student_info()`](https://ppbds.github.io/learnr2/reference/student_info.md)
+without arguments. Which fields it asks for is the instructor’s
+decision, made once per course through the environment variable
+`LEARNR2_STUDENT_INFO` (`name,email` by default, `name,email,id` for a
+course that wants IDs), not the author’s. Pin the fields with
+`student_info(c("name", "email", "id"))` only when the tutorial itself
+needs them.
+
 At the bottom:
 
 ```` default

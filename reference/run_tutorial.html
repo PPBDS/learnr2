@@ -17,7 +17,7 @@ one with learnr::run_tutorial()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -123,9 +123,11 @@ over ten on a small cloud machine, and nothing about an installed
 tutorial changes between one launch and the next. So the render is
 cached: alongside the HTML in <code>output_dir/&lt;package&gt;/&lt;name&gt;/</code>, a stamp
 file records the learnr2 version and a fingerprint of every file in the
-installed tutorial directory. On the next launch, if both still match,
-the cached HTML is served at once. Reinstalling the tutorial's package
-or upgrading learnr2 invalidates the cache; so does <code>refresh = TRUE</code>.
+installed tutorial directory, and the instructor's choice of
+<code><a href="student_info.html">student_info()</a></code> fields (<code>LEARNR2_STUDENT_INFO</code>). On the next launch, if
+all three still match, the cached HTML is served at once. Reinstalling
+the tutorial's package, upgrading learnr2 or changing the fields
+invalidates the cache; so does <code>refresh = TRUE</code>.
 Before any re-render the old copy is deleted, so files a previous
 version of the tutorial had and the current one does not cannot linger.</p>
 <p><code><a href="prerender_tutorials.html">prerender_tutorials()</a></code> fills the cache for every installed Quarto

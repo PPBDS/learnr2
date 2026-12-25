@@ -116,8 +116,8 @@ problems[, c("check", "message")]
 #> 10                                                                          line 427 (copy-paste-an-image-3): widget chunk needs `#| echo: false`.
 #> 11                                                                            line 466 (record-your-voice-1): widget chunk needs `#| echo: false`.
 #> 12                                                                  line 498 (student-info-and-submission-1): widget chunk needs `#| echo: false`.
-#> 13                                                                  line 523 (student-info-and-submission-2): widget chunk needs `#| echo: false`.
-#> 14                                                                               line 563 (layout-options-1): widget chunk needs `#| echo: false`.
-#> 15                 1 code block(s) with no language (line 733): tag what the reader types as ```bash or ```r, and expected output as ```{.output}.
-#> 16 prose mentions learnr or tutorial.helpers (lines 244, 583, 592, 622, 737): students should never hear of either; see `vignette("translating")`.
+#> 13                                                                  line 533 (student-info-and-submission-2): widget chunk needs `#| echo: false`.
+#> 14                                                                               line 573 (layout-options-1): widget chunk needs `#| echo: false`.
+#> 15                 1 code block(s) with no language (line 743): tag what the reader types as ```bash or ```r, and expected output as ```{.output}.
+#> 16 prose mentions learnr or tutorial.helpers (lines 244, 593, 602, 632, 747): students should never hear of either; see `vignette("translating")`.
 ```

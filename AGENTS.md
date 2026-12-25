@@ -127,6 +127,23 @@ input in backticks, function names with `()`, no semicolons.
   against the old shape keep working; `type = "rmarkdown"` is an error.
   Don’t reintroduce a learnr call: tools that want both kinds call
   learnr for classic tutorials themselves.
+- **The instructor chooses the
+  [`student_info()`](https://ppbds.github.io/learnr2/reference/student_info.md)
+  fields** (2026-12). An author of a content-package tutorial does not
+  know which course will use it, and instructors split between
+  name+email and name+email+ID, so a bare
+  [`student_info()`](https://ppbds.github.io/learnr2/reference/student_info.md)
+  reads `LEARNR2_STUDENT_INFO` (`student_info_setting()` in
+  `R/submission.R`) and defaults to `name,email`. It is an environment
+  variable, not only an option, because Quarto knits in its own R
+  process where a session option never arrives; `with_tutorial_env()`
+  copies the `learnr2.student_info` option into the variable for a
+  [`run_tutorial()`](https://ppbds.github.io/learnr2/reference/run_tutorial.md)
+  render, and the render-cache stamp records the setting so a change
+  re-renders (`render_is_current()`). Bare keys in `fields` get the
+  translated labels; only an unknown key needs a label. A published
+  GitHub Pages copy shows the default, since no instructor is present at
+  that render.
 - **Question ids default to the chunk label** (`question_id()` /
   `current_chunk_label()` in `R/question.R`). The id is the
   `localStorage` key and the id in the downloaded file, so renaming a

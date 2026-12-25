@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -223,6 +223,7 @@
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>#| echo: false</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>learnr2::student_info()</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>```</span></code></pre></div>
+<p>Leave <code><a href="../reference/student_info.html">student_info()</a></code> without arguments. Which fields it asks for is the instructor’s decision, made once per course through the environment variable <code>LEARNR2_STUDENT_INFO</code> (<code>name,email</code> by default, <code>name,email,id</code> for a course that wants IDs), not the author’s. Pin the fields with <code>student_info(c("name", "email", "id"))</code> only when the tutorial itself needs them.</p>
 <p>At the bottom:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>#| label: your-answers-1</span>

@@ -90,8 +90,8 @@ if (!is.null(quarto::quarto_path())) {
   file.exists(html)
   unlink(c(dir, dirname(html)), recursive = TRUE)
 }
-#> Created tutorial: /tmp/Rtmpnpv8Ju/file1904c1df451/render-me/render-me.qmd
-#> Rendering render-me (/tmp/Rtmpnpv8Ju/file1904c1df451/render-me/render-me.qmd) ...
-#> Rendered render-me in 2.7s: /tmp/Rtmpnpv8Ju/learnr2-render-19041abd1f57/render-me/render-me.html
+#> Created tutorial: /tmp/RtmpGGHTBF/file19ab125a0dc3/render-me/render-me.qmd
+#> Rendering render-me (/tmp/RtmpGGHTBF/file19ab125a0dc3/render-me/render-me.qmd) ...
+#> Rendered render-me in 3.5s: /tmp/RtmpGGHTBF/learnr2-render-19ab7712180c/render-me/render-me.html
 #> Rendered 1 tutorial(s).
 ```

@@ -2,6 +2,16 @@
 
 ## learnr2 (development version)
 
+- [`student_info()`](https://ppbds.github.io/learnr2/reference/student_info.md)
+  asks for a name and an email address by default; the ID field is no
+  longer shown unless asked for. The instructor chooses the fields for a
+  whole course with the environment variable `LEARNR2_STUDENT_INFO`
+  (`name,email,id`), read when a tutorial is rendered, or with
+  `options(learnr2.student_info = )` in a session that calls
+  [`run_tutorial()`](https://ppbds.github.io/learnr2/reference/run_tutorial.md).
+  An author can pin them with a bare vector of keys,
+  `student_info(c("name", "email", "id"))`, keeping the translated
+  labels.
 - Spanish translation of the interface (`lang: es`), contributed by
   [@ganthonyr19](https://github.com/ganthonyr19)
   ([\#9](https://github.com/PPBDS/learnr2/issues/9)).
