@@ -99,6 +99,12 @@ and
 [`download_answers_button()`](https://ppbds.github.io/learnr2/reference/download_answers_button.md)
 can also be set per call.
 
+Where there is no `lang:` to read, the R option `learnr2.lang` names the
+language instead: `options(learnr2.lang = "fr")`. Its use is previewing
+a widget at the console, where there is no document. It is not a way to
+translate a tutorial: Quarto renders in its own R process, which does
+not see an option set in yours, and a document's `lang:` always wins.
+
 ## Defaults
 
 - `allow_skip = FALSE`

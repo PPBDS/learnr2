@@ -7,9 +7,11 @@ box. The starter document opens with
 [`student_info()`](https://ppbds.github.io/learnr2/reference/student_info.md)
 and ends with a "how many minutes did this take" question plus
 [`download_answers_button()`](https://ppbds.github.io/learnr2/reference/download_answers_button.md),
-so every new tutorial collects name/email (and an optional ID) and lets
-the reader turn in their answers by default; delete either section if a
-given tutorial doesn't need it.
+so every new tutorial collects a name and an email address (and a
+student ID where the instructor asks for one, see
+[`student_info()`](https://ppbds.github.io/learnr2/reference/student_info.md))
+and lets the reader turn in their answers by default; delete either
+section if a given tutorial doesn't need it.
 
 ## Usage
 
@@ -51,7 +53,7 @@ The path to the created `.qmd` file, invisibly.
 # Scaffold into a temporary directory, without opening the new file.
 dir <- tempfile()
 qmd <- create_tutorial("my-first-tutorial", dir = dir, open = FALSE)
-#> Created tutorial: /tmp/Rtmp7RVwCu/file18d41c0a223/my-first-tutorial/my-first-tutorial.qmd
+#> Created tutorial: /tmp/RtmpxS08Qg/file18df52ff92fd/my-first-tutorial/my-first-tutorial.qmd
 list.files(dirname(qmd), all.files = TRUE, no.. = TRUE)
 #> [1] "_extensions"           "my-first-tutorial.qmd"
 unlink(dir, recursive = TRUE)

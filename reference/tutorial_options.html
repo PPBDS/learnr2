@@ -15,7 +15,7 @@ function behaves as described under &quot;Defaults&quot; below."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9003</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9004</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -143,6 +143,11 @@ string may contain the placeholders the English one does, such as
 <code>{title}</code> in <code>continue_to</code> or <code>{n}</code> in <code>continue_note_other</code>. An
 unknown key is an error. The labels of <code><a href="question.html">question()</a></code>, <code><a href="student_info.html">student_info()</a></code>
 and <code><a href="download_answers_button.html">download_answers_button()</a></code> can also be set per call.</p>
+<p>Where there is no <code>lang:</code> to read, the R option <code>learnr2.lang</code> names the
+language instead: <code>options(learnr2.lang = "fr")</code>. Its use is previewing a
+widget at the console, where there is no document. It is not a way to
+translate a tutorial: Quarto renders in its own R process, which does
+not see an option set in yours, and a document's <code>lang:</code> always wins.</p>
     </div>
     <div class="section level2">
     <h2 id="defaults">Defaults<a class="anchor" aria-label="anchor" href="#defaults"></a></h2>

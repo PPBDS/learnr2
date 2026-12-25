@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9003</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9004</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,7 @@
 <li>
 <code><a href="../reference/load_tutorial.html">load_tutorial()</a></code> replaces what the browser had saved for the tutorial, as its help said and as the Load Answers button does. It used to add to it, so loading one student’s file after another’s showed the first student’s answers wherever the second had left a question blank.</li>
 <li>A download from a page restored from a file records, in <code>loadedFrom$verified</code>, whether that file’s own fingerprint still matched when it was loaded, and <code><a href="../reference/check_submission.html">check_submission()</a></code> says when it did not. A file edited by hand, loaded and downloaded again used to come out with a valid fingerprint and no sign of the edit. Files downloaded before this change check as they always did.</li>
+<li>The package now declares <code>Depends: R (&gt;= 4.1.0)</code>. It said 4.0.0, which could not be met: fs and quarto, both imported, need R 4.1.</li>
 <li>
 <code><a href="../reference/create_tutorial.html">create_tutorial()</a></code> writes a title containing <code>"</code> or <code>\</code> as valid YAML, and refuses a <code>name</code> that is a path rather than a file name.</li>
 <li>

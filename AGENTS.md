@@ -569,7 +569,7 @@ Stubs shared across files live in `helper-stubs.R`:
   never rendering.
 - **[`check_tutorial()`](https://ppbds.github.io/learnr2/reference/check_tutorial.md)
   has two severities** (2026-10). `warning_checks` (`fences`,
-  `mentions`, `yaml`, `language`) report as one
+  `mentions`, `yaml`, `audio`, `language`) report as one
   [`warning()`](https://rdrr.io/r/base/warning.html), everything else as
   [`stop()`](https://rdrr.io/r/base/stop.html). Content packages’ tests
   call `expect_no_error(check_tutorial(paths))`, so a style check that
@@ -610,6 +610,11 @@ to. A tutorial lands at
 `https://ppbds.github.io/learnr2/tutorials/<name>/<name>.html`. The
 deploy action uses `clean: false`, so a tutorial removed from the
 package stays on the site until deleted from `gh-pages` by hand.
+
+`rsconnect` under `Config/Needs/website` in DESCRIPTION is not left
+over: pkgdown’s tutorial discovery needs it, and the site build failed
+without it (2026-07). The tutorials job runs one at a time
+(`concurrency: group: tutorials-deploy`); pkgdown has its own group.
 
 The `smoke-test` job then waits for the live page and runs
 `tests/js/deployed-smoke.spec.js` against it: fill in known
