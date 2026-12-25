@@ -313,7 +313,11 @@ subsections) behind a Continue button. Verified against real renders.
   `download_answers_button()` reads via `render_identity()`; a plain
   `quarto render` falls back to `knitr::current_input()`'s location. The
   variables are set even when empty, so a nested or earlier render's values
-  can't leak into a tutorial that has no package.
+  can't leak into a tutorial that has no package. Readers use
+  `Sys.getenv(unset = "")`: on Windows, setting a variable to `""` removes
+  it, so unset and empty must mean the same thing. A test that probed with
+  `unset = "<unset>"` passed on macOS and failed on the Windows runner
+  (2026-12).
 - **Rendering a test copy of learnr2 changes needs an install.** Quarto
   runs a tutorial's R chunks in its own R process, which loads the
   *installed* learnr2, not a `load_all()` copy, so a render from a

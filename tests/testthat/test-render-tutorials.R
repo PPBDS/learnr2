@@ -41,9 +41,12 @@ test_that("with_tutorial_env() hands the student_info option to the render as LE
   seen <- learnr2:::with_tutorial_env(list(), Sys.getenv("LEARNR2_STUDENT_INFO"))
   expect_identical(seen, "name,email,id")
   expect_identical(Sys.getenv("LEARNR2_STUDENT_INFO", unset = "<unset>"), "<unset>")
-  # Nothing set: the variable is set empty so an outer value cannot leak in.
+  # Nothing set: the render sees an empty value. Probe with the default
+  # unset = "", not a sentinel: on Windows, Sys.setenv(X = "") removes the
+  # variable, and the readers (student_info_setting(), render_identity())
+  # treat unset and empty alike, so that is what matters.
   withr::local_options(learnr2.student_info = NULL)
-  expect_identical(learnr2:::with_tutorial_env(list(), Sys.getenv("LEARNR2_STUDENT_INFO", unset = "<unset>")), "")
+  expect_identical(learnr2:::with_tutorial_env(list(), Sys.getenv("LEARNR2_STUDENT_INFO")), "")
 })
 
 test_that("with_tutorial_env() sets the identity for the render and restores the environment", {
