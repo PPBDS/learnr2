@@ -12,6 +12,7 @@
   "correct": "Correct !",
   "incorrect": "Incorrect.",
   "select_answer": "Veuillez sélectionner une réponse.",
+  "answer_required": "Veuillez saisir une réponse avant de soumettre.",
   "integer_required": "Veuillez saisir un nombre entier (par exemple 42).",
   "model_answer": "Réponse modèle :",
   "quiz": "Quiz",

@@ -555,6 +555,16 @@ FIXTURES["broken-payload"] = [
     answers: [answer("Yes", true), answer("No")] }))
 ];
 
+// A Python ({pyodide}) exercise, which quarto-live writes as
+// <script type="pyodide-N-contents">, beside an R exercise that sets its own
+// `#| id:` (what check_tutorial()'s `ids` check asks for), so its code is
+// saved under that id and not under its position.
+FIXTURES["exercise-kinds"] = [
+  '<script type="pyodide-1-contents">' + encode({ attr: { exercise: "ex-python", persist: true }, code: "____" }) + "</script>\n",
+  webrExerciseScript("2", { exercise: "ex-named", persist: true, id: "ex-named" }, "______"),
+  downloadBlock(downloadButton({ filenamePrefix: "kinds" }))
+];
+
 // The same broken widget inside a gated tutorial with a download button:
 // the reveal, the Continue gate and the download must all work around it.
 FIXTURES["broken-payload-gated"] = [

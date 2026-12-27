@@ -201,9 +201,14 @@ test_that("tutorial_fingerprint() changes when any file in the tutorial director
 test_that("render_is_current() needs a stamp from this learnr2 for these files", {
   v <- as.character(packageVersion("learnr2"))
   expect_false(learnr2:::render_is_current(NULL, "abc"))
-  expect_true(learnr2:::render_is_current(list(learnr2_version = v, fingerprint = "abc"), "abc"))
-  expect_false(learnr2:::render_is_current(list(learnr2_version = v, fingerprint = "abd"), "abc"))
-  expect_false(learnr2:::render_is_current(list(learnr2_version = "0.0.0", fingerprint = "abc"), "abc"))
+  a <- learnr2:::assets_fingerprint()
+  expect_true(learnr2:::render_is_current(list(learnr2_version = v, assets = a, fingerprint = "abc"), "abc"))
+  expect_false(learnr2:::render_is_current(list(learnr2_version = v, assets = a, fingerprint = "abd"), "abc"))
+  expect_false(learnr2:::render_is_current(list(learnr2_version = "0.0.0", assets = a, fingerprint = "abc"), "abc"))
+  # Same version, different quiz.js: the reinstall of a development checkout.
+  expect_false(learnr2:::render_is_current(list(learnr2_version = v, assets = "other", fingerprint = "abc"), "abc"))
+  # A stamp from before assets were recorded renders again, once.
+  expect_false(learnr2:::render_is_current(list(learnr2_version = v, fingerprint = "abc"), "abc"))
 })
 
 # ---- prerender_tutorials() --------------------------------------------

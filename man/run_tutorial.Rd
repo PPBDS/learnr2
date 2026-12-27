@@ -58,12 +58,14 @@ Rendering a Quarto tutorial takes several seconds on a laptop and well
 over ten on a small cloud machine, and nothing about an installed
 tutorial changes between one launch and the next. So the render is
 cached: alongside the HTML in \verb{output_dir/<package>/<name>/}, a stamp
-file records the learnr2 version and a fingerprint of every file in the
-installed tutorial directory, and the instructor's choice of
+file records the learnr2 version, a fingerprint of the files learnr2
+itself puts into every page (its script, stylesheet and translations,
+and the bundled 'quarto-live' extension), a fingerprint of every file in
+the installed tutorial directory, and the instructor's choice of
 \code{\link[=student_info]{student_info()}} fields (\code{LEARNR2_STUDENT_INFO}). On the next launch, if
-all three still match, the cached HTML is served at once. Reinstalling
-the tutorial's package, upgrading learnr2 or changing the fields
-invalidates the cache; so does \code{refresh = TRUE}.
+all four still match, the cached HTML is served at once. Reinstalling
+the tutorial's package, upgrading or reinstalling a changed learnr2, or
+changing the fields invalidates the cache; so does \code{refresh = TRUE}.
 Before any re-render the old copy is deleted, so files a previous
 version of the tutorial had and the current one does not cannot linger.
 

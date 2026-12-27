@@ -43,12 +43,14 @@
 #' over ten on a small cloud machine, and nothing about an installed
 #' tutorial changes between one launch and the next. So the render is
 #' cached: alongside the HTML in `output_dir/<package>/<name>/`, a stamp
-#' file records the learnr2 version and a fingerprint of every file in the
-#' installed tutorial directory, and the instructor's choice of
+#' file records the learnr2 version, a fingerprint of the files learnr2
+#' itself puts into every page (its script, stylesheet and translations,
+#' and the bundled 'quarto-live' extension), a fingerprint of every file in
+#' the installed tutorial directory, and the instructor's choice of
 #' [student_info()] fields (`LEARNR2_STUDENT_INFO`). On the next launch, if
-#' all three still match, the cached HTML is served at once. Reinstalling
-#' the tutorial's package, upgrading learnr2 or changing the fields
-#' invalidates the cache; so does `refresh = TRUE`.
+#' all four still match, the cached HTML is served at once. Reinstalling
+#' the tutorial's package, upgrading or reinstalling a changed learnr2, or
+#' changing the fields invalidates the cache; so does `refresh = TRUE`.
 #' Before any re-render the old copy is deleted, so files a previous
 #' version of the tutorial had and the current one does not cannot linger.
 #'
@@ -295,12 +297,31 @@ ensure_rendered <- function(tutorial, root, refresh = FALSE) {
 # A digest of every file in the installed tutorial directory (not just the
 # .qmd: includes, images and data files render into the page too).
 tutorial_fingerprint <- function(src) {
-  files <- sort(as.character(fs::dir_ls(src, recurse = TRUE, type = "file", all = TRUE)))
-  listing <- paste(fs::path_rel(files, src), unname(tools::md5sum(files)))
+  dir_fingerprint(src)
+}
+
+# One md5 over the relative path and md5 of every file under `dirs`.
+dir_fingerprint <- function(dirs) {
+  listing <- unlist(lapply(dirs, function(dir) {
+    files <- sort(as.character(fs::dir_ls(dir, recurse = TRUE, type = "file", all = TRUE)))
+    paste(fs::path_rel(files, dir), unname(tools::md5sum(files)))
+  }))
   tmp <- tempfile()
   on.exit(unlink(tmp), add = TRUE)
-  writeLines(listing, tmp)
+  writeLines(as.character(listing), tmp)
   unname(tools::md5sum(tmp))
+}
+
+# A digest of what learnr2 itself puts into every rendered page: quiz.js,
+# quiz.css and the language tables, and the bundled quarto-live extension.
+# The version number alone missed a reinstall at the same version, the
+# normal state of a development checkout: quiz.js was edited, learnr2
+# reinstalled, and run_tutorial() went on serving the render with the old
+# script. Hashing under a megabyte costs a few milliseconds a launch.
+assets_fingerprint <- function() {
+  dirs <- c(system.file("extdata", "quiz", package = "learnr2"),
+            system.file("extdata", "_extensions", package = "learnr2"))
+  dir_fingerprint(dirs[nzchar(dirs)])
 }
 
 learnr2_version_string <- function() {
@@ -322,6 +343,7 @@ write_stamp <- function(work_dir, tutorial, fingerprint, html) {
     title = if (is.null(tutorial$title) || is.na(tutorial$title)) tutorial$name else tutorial$title,
     learnr2_version = learnr2_version_string(),
     fingerprint = fingerprint,
+    assets = assets_fingerprint(),
     student_info = student_info_setting(),
     rendered_at = format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"),
     html = as.character(html)
@@ -329,12 +351,14 @@ write_stamp <- function(work_dir, tutorial, fingerprint, html) {
   jsonlite::write_json(stamp, fs::path(work_dir, STAMP_FILE), auto_unbox = TRUE, pretty = TRUE)
 }
 
-# A render is current when it was made by this learnr2 from exactly these
-# tutorial files. Anything else -- no stamp, unreadable stamp, other
-# version, other files -- means render again.
+# A render is current when it was made by this learnr2, with these page
+# assets, from exactly these tutorial files. Anything else -- no stamp,
+# unreadable stamp, other version, other assets (a stamp from before they
+# were recorded has none), other files -- means render again.
 render_is_current <- function(stamp, fingerprint) {
   !is.null(stamp) &&
     identical(stamp$learnr2_version, learnr2_version_string()) &&
+    identical(stamp$assets, assets_fingerprint()) &&
     identical(stamp$fingerprint, fingerprint) &&
     identical(stamp$student_info %||% "", student_info_setting())
 }

@@ -133,6 +133,11 @@ saw none of it.
   `run_tutorial()`.
 - `quarto render path/to/<name>.qmd` after `add_live_extension()` sidesteps
   `system.file()` entirely, so it is the quickest check.
+- **The cache stamp covers learnr2's own page files** (2026-12):
+  `assets_fingerprint()` hashes `extdata/quiz` and the bundled extension,
+  so a reinstall at the same version number re-renders. What follows is
+  the trap that fixed, kept for the case it doesn't reach: a browser
+  holding the old `quiz.js` under an unchanged URL.
 - **Cache staleness.** Even after a correct reinstall, a re-render into
   `run_tutorial()`'s cache (`tools::R_user_dir("learnr2", "cache")`) can
   keep an old `quiz.js`, because Quarto doesn't always overwrite
@@ -303,7 +308,11 @@ subsections) behind a Continue button. Verified against real renders.
   (2026-11). `fingerprint` is SHA-256 of `canonicalSubmission()`'s text
   (quiz.js) and `canonical_submission()` (R/submission.R) must produce
   the identical text; a pinned fixture in both test suites holds them to
-  it. There is no secret: a reader who reads quiz.js can regenerate it,
+  it. The text has versions (`FINGERPRINT_VERSIONS`, newest first): v2
+  added `package`, `version` and `tutorial`. The file carries no marker;
+  a checker tries each version, so v1 files still verify. A new version
+  means a new header line and a pinned text in both suites. There is no
+  secret: a reader who reads quiz.js can regenerate it,
   so the aim is the hand-edited copy of a friend's file, not forgery.
   `loadedFrom` (storage id `loaded-from`, a reserved label) is written by
   both loaders and is inside the hashed text, so deleting it breaks the
@@ -398,6 +407,20 @@ subsections) behind a Continue button. Verified against real renders.
   an id of `../../` with type `image/rprofile` once wrote `.rprofile` into
   the directory two above `dir` (2026-12). Anything a grader's function
   reads from a submission is untrusted input.
+- **Exercise code is saved by position unless the cell sets `id`**
+  (2026-12). quarto-live keys a persisted editor as `editor-<url>#<id>`,
+  and `webr-exercise.ojs` defaults `id` to `webr-<N>-contents`, N being
+  the cell's position, with the cell's own options laid over it. Adding a
+  `{webr}` cell to a published tutorial therefore shifted every later
+  exercise's saved code. `check_tutorial()`'s `ids` warning asks for
+  `#| id:` on every persisted exercise; the download and both loaders
+  already read `attr.id`. Confirmed in the bundled template and by the
+  `exercise-kinds` fixture, not in a browser against booted WebR.
+- **An empty box is not an answer** (2026-12). Text and reflection
+  questions refuse an empty or whitespace-only submit
+  (`t("answer_required")`), as choice questions refuse no selection. A
+  stray click used to lock a reflection for good. A `""` answer can still
+  arrive from a loaded file.
 - **Storage keys strip the URL hash** (`pageUrl` at the top of `quiz.js`).
   TOC clicks change the hash, and reading `location.href` fresh made Start
   Over and the download miss saved answers.
@@ -473,7 +496,7 @@ Stubs shared across files live in `helper-stubs.R`: `local_stub_quarto()`,
   three-line equivalent; their tests now make one call. Its tests mock
   `available_tutorials()` and `quarto::quarto_render()`, never rendering.
 - **`check_tutorial()` has two severities** (2026-10). `warning_checks`
-  (`fences`, `mentions`, `yaml`, `audio`, `language`) report as one `warning()`, everything
+  (`fences`, `mentions`, `yaml`, `audio`, `ids`, `language`) report as one `warning()`, everything
   else as `stop()`. Content packages' tests call
   `expect_no_error(check_tutorial(paths))`, so a style check that errored
   would have broken their CI the day it shipped; a warning shows up in

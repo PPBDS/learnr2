@@ -384,6 +384,26 @@ current_chunk_label <- function() {
 
 question_registry <- new.env(parent = emptyenv())
 
+# The ids handed out so far belong to one document. A second document knit
+# in the same R session (two rmarkdown::render() calls, a test file that
+# renders twice) starts again from nothing: otherwise its first question
+# came out as `label-2`, a different storage key from the same tutorial
+# rendered on its own. Quarto knits each document in a fresh process, so
+# this never showed there. At the console there is no document, and ids
+# simply keep counting.
+registry_scope <- new.env(parent = emptyenv())
+
+reset_registry_for_document <- function() {
+  input <- if (isTRUE(getOption("knitr.in.progress"))) {
+    tryCatch(knitr::current_input(dir = TRUE), error = function(e) NULL)
+  }
+  input <- if (is.null(input)) "" else input
+  if (!identical(registry_scope$input, input)) {
+    rm(list = ls(question_registry, all.names = TRUE), envir = question_registry)
+    registry_scope$input <- input
+  }
+}
+
 # Resolve a question's id -- deterministic, so a reader's saved answer in
 # localStorage survives re-rendering the same tutorial. Most specific
 # source first:
@@ -397,6 +417,7 @@ question_registry <- new.env(parent = emptyenv())
 # A numeric suffix disambiguates repeats within one render -- e.g. a quiz()
 # of several question()s all sharing their chunk's one label.
 question_id <- function(id, text) {
+  reset_registry_for_document()
   base <- if (!is.null(id)) {
     slugify(id)
   } else {

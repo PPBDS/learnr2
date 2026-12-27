@@ -40,6 +40,7 @@ good_lines <- c(
   "#| label: vectors-2",
   "#| exercise: ex_sum",
   "#| persist: true",
+  "#| id: ex_sum",
   "sum(______)",
   "```",
   "",
@@ -419,7 +420,7 @@ test_that("labels: `loaded-from` is reserved like `progressive-sections`", {
 
 test_that("exercises: two editor cells for one exercise id are an error", {
   dup <- c(good_lines[seq_len(which(good_lines == "## Your answers") - 1)],
-           "```{webr}", "#| label: vectors-6", "#| exercise: ex_sum", "#| persist: true", "sum(1:3)", "```", "",
+           "```{webr}", "#| label: vectors-6", "#| exercise: ex_sum", "#| persist: true", "#| id: ex_sum_again", "sum(1:3)", "```", "",
            good_lines[which(good_lines == "## Your answers"):length(good_lines)])
   res <- check_tutorial(write_qmd(dup), error = FALSE)
   expect_identical(res$check, "exercises")
@@ -540,4 +541,21 @@ test_that("unprefixed_calls() finds bare learnr2 calls and ignores prefixed ones
   expect_identical(learnr2:::unprefixed_calls("learnr2::question(\"a\", answer(\"b\"))"), "answer")
   expect_identical(learnr2:::unprefixed_calls("my_question(1)"), character(0))
   expect_identical(learnr2:::unprefixed_calls("learnr2::quiz()"), character(0))
+})
+
+test_that("ids check wants an `#| id:` of its own on every saved exercise", {
+  expect_identical(failing_checks(without("^#\\| id: ex_sum")), "ids")
+  res <- check_tutorial(write_qmd(without("^#\\| id: ex_sum")), error = FALSE)
+  expect_identical(res$severity, "warning")
+  expect_match(res$message, "1 saved exercise\\(s\\) with no `#\\| id:` \\(line \\d+\\)")
+  # Warning-level: reported, but check_tutorial() does not stop.
+  expect_warning(check_tutorial(write_qmd(without("^#\\| id: ex_sum"))), "style problem")
+  # An exercise whose code is not saved has nothing to key, and neither do
+  # its setup, solution and check cells.
+  expect_false("ids" %in% failing_checks(without("^#\\| (persist: true|id: ex_sum)")))
+  # Two exercises sharing an id would share one saved answer.
+  twice <- c(good_lines, "", "```{webr}", "#| label: vectors-9", "#| exercise: ex_other",
+             "#| persist: true", "#| id: ex_sum", "1", "```")
+  res <- check_tutorial(write_qmd(twice), error = FALSE)
+  expect_match(res$message[res$check == "ids"], "`#\\| id: ex_sum` is used by more than one exercise")
 })

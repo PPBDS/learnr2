@@ -29,6 +29,27 @@
   edited by hand, loaded and downloaded again used to come out with a valid
   fingerprint and no sign of the edit. Files downloaded before this change
   check as they always did.
+* `run_tutorial()`'s render cache also records a fingerprint of learnr2's
+  own page files (its script, stylesheet and translations, and the bundled
+  quarto-live extension), so reinstalling a changed learnr2 at the same
+  version number re-renders instead of serving the old page. Every cached
+  tutorial renders once more after this upgrade.
+* `check_tutorial()` gains the warning-level `ids` check: every exercise
+  with `persist: true` should set `#| id:` (the exercise name). Without it
+  the student's code is saved by the cell's position, so adding a `{webr}`
+  cell to a later version of a tutorial moved saved code onto the wrong
+  exercise. `create_tutorial()`'s template and `hello-learnr2` set it.
+* An empty text or reflection answer is refused with "Please type an answer
+  before submitting." It used to be accepted, which graded a text question
+  wrong and locked a reflection for good on a stray click.
+* The download `fingerprint` now also covers the `package`, `version` and
+  `tutorial` the file names, so answers cannot be passed off as another
+  tutorial's. `check_submission()` still verifies files downloaded before
+  this.
+* Python (`{pyodide}`) exercises with `persist: true` are included in the
+  download and restored by Load Answers, as R exercises are.
+* Question ids start again for each document knit in one R session; a
+  second render used to number its questions on from the first.
 * The package now declares `Depends: R (>= 4.1.0)`. It said 4.0.0, which
   could not be met: fs and quarto, both imported, need R 4.1.
 * `create_tutorial()` writes a title containing `"` or `\` as valid YAML, and

@@ -74,8 +74,9 @@ confirmation before an incomplete download names only the unanswered
 questions in sections the reader has reached.
 
 The file ends with two fields for the grader. \code{fingerprint} is a SHA-256
-of the submission's identifying content (time, device id, \code{loadedFrom},
-the info fields and every answer), so a name or an answer edited by hand
+of the submission's identifying content (the package, version and
+tutorial it is for, time, device id, \code{loadedFrom}, the info fields and
+every answer), so a name, an answer or the tutorial named edited by hand
 in the file no longer matches it; \code{\link[=check_submission]{check_submission()}} recomputes and
 compares. \code{loadedFrom} is \code{null} unless the page was restored from an
 earlier download (\code{\link[=load_tutorial]{load_tutorial()}} or the page's Load Answers button),

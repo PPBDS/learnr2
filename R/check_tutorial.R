@@ -64,7 +64,7 @@
 #'   (one with a `check: true` cell) has a `.solution` div, which the
 #'   grader cannot read.
 #'
-#' Five further checks report *warnings* rather than errors: with
+#' Six further checks report *warnings* rather than errors: with
 #' `error = TRUE` they are shown as one warning and do not stop. They cover
 #' house style that a tutorial can violate and still work:
 #' * `fences` -- every fenced code block names a language (```` ```bash ````,
@@ -84,6 +84,12 @@
 #'   3KB a second of the browser's storage, which is about 5MB for the
 #'   whole site, shared with every screenshot and every other tutorial
 #'   served from the same address.
+#' * `ids` -- every exercise cell with `persist: true` also has an
+#'   `#| id:` of its own, usually the exercise name. Without one,
+#'   'quarto-live' saves the reader's code under the cell's position in
+#'   the document (`webr-7`), so adding or removing a `{webr}` cell in a
+#'   later version of the tutorial moves every reader's saved code onto
+#'   the wrong exercise.
 #' * `language` -- if the YAML header sets `lang:`, learnr2 ships interface
 #'   strings for that language, so the Continue and Submit buttons match
 #'   the rest of the page. Without a translation they stay English. See
@@ -173,7 +179,7 @@ report_problems <- function(problems, error) {
 MAX_AUDIO_MINUTES <- 10
 
 # Checks whose problems are reported as warnings, not errors (see ?check_tutorial).
-warning_checks <- c("fences", "mentions", "yaml", "audio", "language")
+warning_checks <- c("fences", "mentions", "yaml", "audio", "ids", "language")
 
 format_problems <- function(problems) {
   paste0("  ", fs::path_file(problems$path), " [", problems$check, "] ",
@@ -672,6 +678,33 @@ tutorial_checks <- list(
            "at about 3KB a second that is ", round(total * 3 / 1024, 1), "MB of the browser's ",
            "5MB storage for the whole site. Keep the total under ", MAX_AUDIO_MINUTES,
            " minutes with shorter `max_seconds`.")
+  },
+
+  ids = function(doc) {
+    editors <- Filter(function(ch) {
+      !is.null(ch$options$exercise) && opt_true(ch, "persist") &&
+        !any(vapply(c("setup", "check", "solution", "hint"), function(o) opt_true(ch, o), logical(1)))
+    }, chunks_of(doc, "webr"))
+    msgs <- character(0)
+    has_id <- vapply(editors, function(ch) nzchar(ch$options$id %||% ""), logical(1))
+    if (any(!has_id)) {
+      at <- vapply(editors[!has_id], function(ch) ch$line, integer(1))
+      shown <- if (length(at) > 8) c(at[1:8], "...") else at
+      msgs <- c(msgs, paste0(
+        sum(!has_id), " saved exercise(s) with no `#| id:` (line",
+        if (length(at) > 1) "s " else " ", paste(shown, collapse = ", "),
+        "): their code is saved by position in the document, so adding or removing a ",
+        "{webr} cell later moves it onto the wrong exercise. Add `#| id:` with the ",
+        "exercise name."
+      ))
+    }
+    ids <- vapply(editors[has_id], function(ch) ch$options$id, character(1))
+    for (d in unique(ids[duplicated(ids)])) {
+      at <- vapply(editors[has_id][ids == d], function(ch) ch$line, integer(1))
+      msgs <- c(msgs, paste0("`#| id: ", d, "` is used by more than one exercise (lines ",
+                             paste(at, collapse = ", "), "); they would share one saved answer."))
+    }
+    msgs
   },
 
   language = function(doc) {

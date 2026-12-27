@@ -91,7 +91,7 @@ bare \code{question()} fails at render time.
 grader cannot read.
 }
 
-Five further checks report \emph{warnings} rather than errors: with
+Six further checks report \emph{warnings} rather than errors: with
 \code{error = TRUE} they are shown as one warning and do not stop. They cover
 house style that a tutorial can violate and still work:
 \itemize{
@@ -112,6 +112,12 @@ up to at most ten minutes of \code{max_seconds}. A recording takes about
 3KB a second of the browser's storage, which is about 5MB for the
 whole site, shared with every screenshot and every other tutorial
 served from the same address.
+\item \code{ids} -- every exercise cell with \code{persist: true} also has an
+\verb{#| id:} of its own, usually the exercise name. Without one,
+'quarto-live' saves the reader's code under the cell's position in
+the document (\code{webr-7}), so adding or removing a \code{{webr}} cell in a
+later version of the tutorial moves every reader's saved code onto
+the wrong exercise.
 \item \code{language} -- if the YAML header sets \verb{lang:}, learnr2 ships interface
 strings for that language, so the Continue and Submit buttons match
 the rest of the page. Without a translation they stay English. See

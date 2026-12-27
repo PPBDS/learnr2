@@ -26,7 +26,7 @@ Keep the source's `images/` and `data/` directories next to the `.qmd`, exactly 
 | `knitr::opts_chunk$set(echo = FALSE)` in setup | `#| echo: false` on every widget chunk, never a document-wide setting |
 | the `info_section.Rmd` child document | a chunk calling `learnr2::student_info()` |
 | the `download_answers.Rmd` child document | a minutes `question()` chunk and a `learnr2::download_answers_button()` chunk |
-| an `exercise = TRUE` chunk | a `{webr}` cell with `label`, `exercise` and `persist: true` |
+| an `exercise = TRUE` chunk | a `{webr}` cell with `label`, `exercise`, `persist: true` and `id` |
 | an `ex1-setup` chunk | a `{webr}` cell with `setup: true` and the same `exercise`, or the setup inlined |
 | `ex1-hint`, `ex1-hint-1`, ... chunks | `.hint` fenced divs |
 | an `ex1-solution` chunk, ungraded | a `.solution` fenced div |
@@ -147,13 +147,14 @@ A **learnr** exercise chunk:
 ```
 ````
 
-becomes a `{webr}` cell with three options:
+becomes a `{webr}` cell with four options:
 
 ````{verbatim}
 ```{webr}
 #| label: functions-and-packages-2
 #| exercise: ex_load_tidyverse
 #| persist: true
+#| id: ex_load_tidyverse
 ______
 glimpse(mtcars)
 ```
@@ -162,6 +163,7 @@ glimpse(mtcars)
 - `label` follows the convention above.
 - `exercise` is any stable id. The bundled tutorial uses snake case, like `ex_total`, to keep it visibly distinct from the dashed label.
 - `persist: true` saves the reader's typed code in their browser so it survives a reload and appears in the downloaded answers. Without it, their code is saved nowhere.
+- `id` names the place that code is saved, and is the exercise name again. Without it the code is saved under the cell's position in the document, so adding or removing a `{webr}` cell in a later version of the tutorial moves every reader's saved code onto the wrong exercise. Adding an `id` to an exercise that readers have already worked on starts that exercise's saved code afresh, once.
 
 Keep whatever starter code the source had, whether empty, a leading comment, or **tutorial.helpers**' `____` blanks. Drop chunk options that mean nothing in the browser: `exercise.lines`, `exercise.timelimit`, `exercise.cap`, `exercise.df_print`, `exercise.blanks`, `message` and `warning`.
 

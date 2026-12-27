@@ -471,3 +471,21 @@ test_that("question_id() disambiguates within one render but is stable across qu
   expect_equal(a, "zzz-unique-base")
   expect_equal(b, "zzz-unique-base-2")
 })
+
+test_that("question ids start again for each document knit in one session", {
+  first <- withr::local_tempfile(fileext = ".Rmd")
+  second <- withr::local_tempfile(fileext = ".Rmd")
+  id_in <- function(input) {
+    withr::local_options(knitr.in.progress = TRUE)
+    local_mocked_bindings(
+      current_input = function(dir = FALSE) input,
+      .package = "knitr"
+    )
+    learnr2:::question_id("registry-reset-probe", "irrelevant")
+  }
+  expect_identical(id_in(first), "registry-reset-probe")
+  # Within one document a repeat is disambiguated...
+  expect_identical(id_in(first), "registry-reset-probe-2")
+  # ...but another document gets the plain id, as if rendered on its own.
+  expect_identical(id_in(second), "registry-reset-probe")
+})

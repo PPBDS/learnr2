@@ -24,8 +24,10 @@ are pasted images and voice recordings). Also prints a summary.
 Every file from \code{\link[=download_answers_button]{download_answers_button()}} ends with a \code{fingerprint},
 a SHA-256 of its identifying content, and a \code{loadedFrom} block when the
 page it came from had been restored from an earlier download. This
-recomputes the fingerprint from the file's own \code{time}, device id,
-\code{loadedFrom}, info fields and answers and says whether it still matches,
+recomputes the fingerprint from the file's own \code{package}, \code{version},
+\code{tutorial}, \code{time}, device id, \code{loadedFrom}, info fields and answers and
+says whether it still matches (a file downloaded before the first three
+were covered is checked the way it was made),
 then reports where the file came from. A file whose name or answers were
 edited by hand after downloading fails the check. So does a file edited
 and then loaded back into the tutorial to be downloaded afresh: the

@@ -253,8 +253,9 @@ print.learnr2_info <- function(x, ...) print_widget(x)
 #' questions in sections the reader has reached.
 #'
 #' The file ends with two fields for the grader. `fingerprint` is a SHA-256
-#' of the submission's identifying content (time, device id, `loadedFrom`,
-#' the info fields and every answer), so a name or an answer edited by hand
+#' of the submission's identifying content (the package, version and
+#' tutorial it is for, time, device id, `loadedFrom`, the info fields and
+#' every answer), so a name, an answer or the tutorial named edited by hand
 #' in the file no longer matches it; [check_submission()] recomputes and
 #' compares. `loadedFrom` is `null` unless the page was restored from an
 #' earlier download ([load_tutorial()] or the page's Load Answers button),
@@ -484,8 +485,10 @@ encode_submission_time <- function(when) {
 #' Every file from [download_answers_button()] ends with a `fingerprint`,
 #' a SHA-256 of its identifying content, and a `loadedFrom` block when the
 #' page it came from had been restored from an earlier download. This
-#' recomputes the fingerprint from the file's own `time`, device id,
-#' `loadedFrom`, info fields and answers and says whether it still matches,
+#' recomputes the fingerprint from the file's own `package`, `version`,
+#' `tutorial`, `time`, device id, `loadedFrom`, info fields and answers and
+#' says whether it still matches (a file downloaded before the first three
+#' were covered is checked the way it was made),
 #' then reports where the file came from. A file whose name or answers were
 #' edited by hand after downloading fails the check. So does a file edited
 #' and then loaded back into the tutorial to be downloaded afresh: the
@@ -686,22 +689,32 @@ fingerprint_state <- function(file) {
     "missing"
   } else if (!exists("sha256sum", asNamespace("tools"))) {
     "unchecked"
-  } else if (identical(sha256_text(canonical_submission(file)), tolower(file$fingerprint))) {
+  } else if (any(vapply(FINGERPRINT_VERSIONS, function(v) {
+    identical(sha256_text(canonical_submission(file, v)), tolower(file$fingerprint))
+  }, logical(1)))) {
     "valid"
   } else {
     "invalid"
   }
 }
 
+# Canonical texts a fingerprint may have been made from, newest first.
+# Version 2 added the package, version and tutorial the file says it is a
+# submission for; a file downloaded before that hashes as version 1. A file
+# carries no version marker: each is tried, and a version 2 file with an
+# edited header matches neither.
+FINGERPRINT_VERSIONS <- c(2L, 1L)
+
 # The text the fingerprint hashes. Mirrors canonicalSubmission() in quiz.js
-# line for line: header, time, device, the loaded-from file's fingerprint
+# line for line: header, (from version 2) the package, version and
+# tutorial the file is a submission for, time, device, the loaded-from file's fingerprint
 # (followed by "/" and its `verified` state when the block records one;
 # files from before `verified` have none and hash as they always did),
 # progress as sections/of/answered/of_questions, the info fields in byte
 # order of their keys (JavaScript sorts by code unit; `method = "radix"`
 # does the same, not the session locale), then every answer in file order
 # -- an array joined with U+001F, a missing answer as "<null>".
-canonical_submission <- function(file) {
+canonical_submission <- function(file, version = FINGERPRINT_VERSIONS[1]) {
   info <- if (is.list(file$info)) file$info else list()
   from <- file$loadedFrom
   p <- file$progress
@@ -712,8 +725,14 @@ canonical_submission <- function(file) {
   } else {
     ""
   }
+  str <- function(x) if (is_string(x)) x else ""
   lines <- c(
-    "learnr2-fingerprint-v1",
+    paste0("learnr2-fingerprint-v", version),
+    if (version >= 2) c(
+      paste0("package=", str(file$package)),
+      paste0("version=", str(file$version)),
+      paste0("tutorial=", str(file$tutorial))
+    ),
     paste0("time=", if (is_string(file$time)) file$time else ""),
     paste0("device=", if (is_string(file$metadata$deviceId)) file$metadata$deviceId else ""),
     paste0("loadedFrom=", if (is.list(from) && is_string(from$fingerprint)) from$fingerprint else "",

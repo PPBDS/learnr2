@@ -12,6 +12,7 @@
   "correct": "¡Correcto!",
   "incorrect": "Incorrecto.",
   "select_answer": "Selecciona una respuesta.",
+  "answer_required": "Escribe una respuesta antes de enviar.",
   "integer_required": "Escribe un número entero (por ejemplo, 42).",
   "model_answer": "Respuesta modelo:",
   "quiz": "Cuestionario",

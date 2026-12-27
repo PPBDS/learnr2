@@ -276,6 +276,7 @@ test_that("decode_submission_time() rejects codes that don't fit the scheme", {
 # The same fixture, canonical text and hash are pinned in tests/js/quiz.spec.js;
 # the two implementations must agree on them.
 fingerprint_fixture <- function() list(
+  package = "test.tutorials", version = "1.2.3", tutorial = "demo",
   time = "abc",
   metadata = list(deviceId = "dev-1"),
   info = list(name = "Ada", email = "ada@example.com", id = NULL),
@@ -284,15 +285,21 @@ fingerprint_fixture <- function() list(
   progress = list(sections = 2, of = 5, answered = 2, of_questions = 3),
   loadedFrom = NULL
 )
-fingerprint_canonical <- paste(c(
-  "learnr2-fingerprint-v1", "time=abc", "device=dev-1", "loadedFrom=", "progress=2/5/2/3",
+fingerprint_body <- c(
+  "time=abc", "device=dev-1", "loadedFrom=", "progress=2/5/2/3",
   "info.email=ada@example.com", "info.id=", "info.name=Ada",
   "answer.q1=a\u001fb", "answer.q2=Because.", "answer.q3=<null>"
+)
+fingerprint_canonical <- paste(c(
+  "learnr2-fingerprint-v2", "package=test.tutorials", "version=1.2.3", "tutorial=demo", fingerprint_body
 ), collapse = "\n")
+# What a file downloaded before the header was covered hashed.
+fingerprint_canonical_v1 <- paste(c("learnr2-fingerprint-v1", fingerprint_body), collapse = "\n")
 
 test_that("canonical_submission() produces the pinned text, and sha256_text() hashes it", {
   skip_if_not(exists("sha256sum", asNamespace("tools")))
   expect_identical(learnr2:::canonical_submission(fingerprint_fixture()), fingerprint_canonical)
+  expect_identical(learnr2:::canonical_submission(fingerprint_fixture(), 1L), fingerprint_canonical_v1)
   expect_match(learnr2:::sha256_text(fingerprint_canonical), "^[0-9a-f]{64}$")
   # A loaded-from fingerprint is part of the text, so stripping it changes the hash.
   with_from <- utils::modifyList(fingerprint_fixture(), list(loadedFrom = list(fingerprint = "ff00")))
@@ -358,6 +365,19 @@ test_that("fingerprint_state() gives the four-way verdict, and check_submission(
   expect_identical(learnr2:::fingerprint_state(file), "valid")
   file$answers[[2]]$answer <- "Copied."
   expect_identical(learnr2:::fingerprint_state(file), "invalid")
+
+  # The header is covered: the same answers passed off as another tutorial's fail.
+  other <- fingerprint_fixture()
+  other$fingerprint <- learnr2:::sha256_text(learnr2:::canonical_submission(other))
+  other$tutorial <- "another-tutorial"
+  expect_identical(learnr2:::fingerprint_state(other), "invalid")
+  # A file from before that, fingerprinted over the version 1 text, still checks...
+  old <- fingerprint_fixture()
+  old$fingerprint <- learnr2:::sha256_text(fingerprint_canonical_v1)
+  expect_identical(learnr2:::fingerprint_state(old), "valid")
+  # ...and an edit to it is still caught.
+  old$info$name <- "Bob"
+  expect_identical(learnr2:::fingerprint_state(old), "invalid")
 
   dir <- withr::local_tempdir()
   from <- list(time = "abc", deviceId = "dev-1", fingerprint = "ff00", name = "Ada", email = "a@x.org")

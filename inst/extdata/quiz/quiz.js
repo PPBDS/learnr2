@@ -35,6 +35,7 @@
     "correct": "Correct!",
     "incorrect": "Incorrect.",
     "select_answer": "Please select an answer.",
+    "answer_required": "Please type an answer before submitting.",
     "integer_required": "Please enter a whole number (e.g. 42).",
     "model_answer": "Model answer:",
     "quiz": "Quiz",
@@ -437,6 +438,12 @@
     ctl.submit.addEventListener("click", function () {
       if (!passesValidation(input.value, data.validate)) {
         setFeedback(feedback, "incorrect", t(VALIDATION_KEYS[data.validate]));
+        return;
+      }
+      // An empty box is not an answer, as no selection is none for a choice
+      // question. A stray click on Submit used to grade it wrong and lock it.
+      if (!input.value.trim()) {
+        setFeedback(feedback, "incorrect", t("answer_required"));
         return;
       }
       var correct = applyOutcome(input.value);
@@ -1101,6 +1108,13 @@
         setFeedback(feedback, "incorrect", t(VALIDATION_KEYS[data.validate]));
         return;
       }
+      // Nothing typed, pasted or recorded is not an answer. A reflection
+      // locks for good on submit, so a stray click on an empty box used to
+      // cost the reader the question (only Start Over reopened it).
+      if (!image && !audio && !textarea.value.trim()) {
+        setFeedback(feedback, "incorrect", t("answer_required"));
+        return;
+      }
       setFeedback(feedback, null);
       var state = {
         // Text typed before pasting is hidden along with the text box, so
@@ -1540,6 +1554,13 @@
   // key is `editor-<page>#<id>`, where id is the cell's `#| id:` or else
   // the script's own type ("webr-4-contents"), and the value is the bare
   // code string.
+  // R ({webr}) and Python ({pyodide}) cells alike: quarto-live writes both
+  // the same way. Python exercises used to be left out of the download
+  // while load_tutorial() looked for them. (A hint's or solution's own
+  // script is typed "exercise-...", so it does not match.)
+  var EXERCISE_SCRIPTS =
+    'script[type^="webr-"][type$="-contents"], script[type^="pyodide-"][type$="-contents"]';
+
   function exerciseAnswerFromScript(scriptEl) {
     var block;
     try {
@@ -1557,8 +1578,8 @@
 
   // ---- Fingerprint and provenance -----------------------------------------
   // The download ends with `fingerprint`: SHA-256 of a fixed text built from
-  // what identifies the submission (time, device, loadedFrom, info,
-  // answers), and `loadedFrom`: who the file this page was restored from
+  // what identifies the submission (the package, version and tutorial it
+  // is for, time, device, loadedFrom, info, answers), and `loadedFrom`: who the file this page was restored from
   // belonged to, if it was (load_tutorial() or the Load Answers button),
   // and whether that file's own fingerprint still matched (`verified`).
   // Neither is a signature -- there is no server and no secret, and this
@@ -1567,10 +1588,15 @@
   // when learnr2::check_submission() recomputes the hash, which is what
   // catches a copied file with the name changed. The canonical text is
   // mirrored by canonical_submission() in R/submission.R; change both.
-  var FINGERPRINT_HEADER = "learnr2-fingerprint-v1";
+  // Version 2 added the package, version and tutorial the file says it is
+  // for, so the same answers can't be passed off as another tutorial's. A
+  // file carries no version marker; a checker tries each (newest first),
+  // so files fingerprinted over the version 1 text still check.
+  var FINGERPRINT_VERSIONS = [2, 1];
   var LOADED_FROM_ID = "loaded-from";
 
-  function canonicalSubmission(payload) {
+  function canonicalSubmission(payload, version) {
+    version = version || FINGERPRINT_VERSIONS[0];
     // Tolerant of a file that is not a whole download (fingerprintState()
     // runs this over whatever a reader loads): a missing time, device or
     // info is "", as in canonical_submission().
@@ -1587,13 +1613,16 @@
     var progress = p ? [p.sections, p.of, p.answered, p.of_questions].map(function (v) {
       return v === null || v === undefined ? "" : String(v);
     }).join("/") : "";
-    var lines = [
-      FINGERPRINT_HEADER,
+    var lines = ["learnr2-fingerprint-v" + version];
+    if (version >= 2) {
+      lines.push("package=" + str(payload.package), "version=" + str(payload.version), "tutorial=" + str(payload.tutorial));
+    }
+    lines.push(
       "time=" + str(payload.time),
       "device=" + str(payload.metadata && payload.metadata.deviceId),
       "loadedFrom=" + from,
       "progress=" + progress
-    ];
+    );
     Object.keys(info).sort().forEach(function (key) {
       var v = info[key];
       lines.push("info." + key + "=" + (v === null || v === undefined ? "" : String(v)));
@@ -1630,16 +1659,22 @@
     if (typeof file.fingerprint !== "string" || file.fingerprint === "") {
       return "missing";
     }
-    var actual = null;
-    try {
-      actual = await sha256Hex(canonicalSubmission(file));
-    } catch (e) {
-      return "invalid";
+    var expected = file.fingerprint.toLowerCase();
+    for (var i = 0; i < FINGERPRINT_VERSIONS.length; i++) {
+      var actual = null;
+      try {
+        actual = await sha256Hex(canonicalSubmission(file, FINGERPRINT_VERSIONS[i]));
+      } catch (e) {
+        return "invalid";
+      }
+      if (actual === null) {
+        return "unchecked";
+      }
+      if (actual === expected) {
+        return "valid";
+      }
     }
-    if (actual === null) {
-      return "unchecked";
-    }
-    return actual === file.fingerprint.toLowerCase() ? "valid" : "invalid";
+    return "invalid";
   }
 
   // What to remember about a file whose answers are being restored.
@@ -1689,7 +1724,7 @@
     var answers = [];
     document
       .querySelectorAll(
-        '.learnr2-question[data-learnr2-question], script[type^="webr-"][type$="-contents"]'
+        ".learnr2-question[data-learnr2-question], " + EXERCISE_SCRIPTS
       )
       .forEach(function (node) {
         if (node.tagName === "SCRIPT") {
@@ -1934,7 +1969,7 @@
         widgets[data.id] = { kind: "question", data: data };
       }
     });
-    document.querySelectorAll('script[type^="webr-"][type$="-contents"]').forEach(function (script) {
+    document.querySelectorAll(EXERCISE_SCRIPTS).forEach(function (script) {
       try {
         var attr = decodeBase64Json(script.textContent).attr || {};
         if (attr.exercise && attr.persist) {

@@ -1780,23 +1780,59 @@ test.describe("accessibility and robustness", () => {
     }
   });
 
-  test("a submitted but empty text answer downloads as \"\", not null", async ({ page }) => {
+  test("an empty reflection is refused rather than submitted and locked", async ({ page }) => {
     await page.goto("/download-answers");
-    await page.locator("#learnr2-info-student-info-name").fill("Ada Lovelace");
-    await page.locator("#learnr2-info-student-info-email").fill("ada@example.com");
-    await page.locator(".learnr2-info .learnr2-submit").click();
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
     const reflection = page.locator(".learnr2-question", { has: page.locator("textarea") }).first();
-    const id = await reflection.evaluate((n) => JSON.parse(atob(n.getAttribute("data-learnr2-question"))).id);
-    await reflection.locator(".learnr2-submit").click(); // empty, allowed
+    const box = reflection.locator("textarea");
+    for (const typed of ["", "   \n "]) {
+      await box.fill(typed);
+      await reflection.locator(".learnr2-submit").click();
+      await expect(reflection.locator(".learnr2-feedback")).toHaveText("Please type an answer before submitting.");
+      await expect(box).toBeEnabled();
+      await expect(reflection.locator(".learnr2-model-answer")).toBeHidden();
+    }
+    // Nothing was saved, so the question still counts as unanswered.
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf("learnr2-http") === 0).length)).toBe(0);
+    await box.fill("An answer.");
+    await reflection.locator(".learnr2-submit").click();
+    await expect(box).toBeDisabled();
+    await expect(reflection.locator(".learnr2-feedback")).toBeHidden();
+  });
+
+  test("an empty text question is refused, not graded wrong and locked", async ({ page }) => {
+    await page.goto("/text");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    const input = page.locator(".learnr2-text-input");
+    await page.locator(".learnr2-submit").click();
+    await expect(page.locator(".learnr2-feedback")).toHaveText("Please type an answer before submitting.");
+    await expect(input).toBeEnabled();
+    await expect(page.locator(".learnr2-submit")).toBeVisible();
+  });
+
+  test("the download holds Python exercises too, and an exercise's own id keys its saved code", async ({ page }) => {
+    await page.goto("/exercise-kinds");
+    await page.evaluate(() => {
+      localStorage.clear();
+      const here = location.href.split("#")[0];
+      localStorage.setItem("editor-" + here + "#pyodide-1-contents", "print(1)");
+      localStorage.setItem("editor-" + here + "#ex-named", "sum(1:3)");
+      // The positional key is not where a cell with an id saves.
+      localStorage.setItem("editor-" + here + "#webr-2-contents", "wrong");
+    });
+    await page.reload();
     const downloadPromise = page.waitForEvent("download");
     await page.locator(".learnr2-download-answers-btn").click();
-    const confirmBtn = page.locator(".learnr2-confirm-dialog-confirm");
-    if (await confirmBtn.count()) { await confirmBtn.click(); }
     const download = await downloadPromise;
     const chunks = [];
-    for await (const c of await download.createReadStream()) { chunks.push(c); }
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk);
     const contents = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    expect(contents.answers.find((a) => a.id === id).answer).toBe("");
+    expect(contents.answers).toEqual([
+      { id: "ex-python", answer: "print(1)" },
+      { id: "ex-named", answer: "sum(1:3)" }
+    ]);
   });
 });
 
@@ -1915,17 +1951,22 @@ test.describe("interface language", () => {
 test.describe("fingerprint canonical text", () => {
   test("the pinned fixture produces the pinned canonical text (shared with test-submission.R)", async () => {
     const fixture = {
+      package: "test.tutorials", version: "1.2.3", tutorial: "demo",
       time: "abc", metadata: { deviceId: "dev-1" },
       info: { name: "Ada", email: "ada@example.com", id: null },
       answers: [{ id: "q1", answer: ["a", "b"] }, { id: "q2", answer: "Because." }, { id: "q3", answer: null }],
       progress: { sections: 2, of: 5, answered: 2, of_questions: 3 },
       loadedFrom: null
     };
-    expect(canonicalSubmission(fixture)).toBe([
-      "learnr2-fingerprint-v1", "time=abc", "device=dev-1", "loadedFrom=", "progress=2/5/2/3",
+    const body = [
+      "time=abc", "device=dev-1", "loadedFrom=", "progress=2/5/2/3",
       "info.email=ada@example.com", "info.id=", "info.name=Ada",
       "answer.q1=a\u001fb", "answer.q2=Because.", "answer.q3=<null>"
-    ].join("\n"));
+    ];
+    expect(canonicalSubmission(fixture)).toBe(
+      ["learnr2-fingerprint-v2", "package=test.tutorials", "version=1.2.3", "tutorial=demo"].concat(body).join("\n"));
+    // What a file downloaded before the header was covered hashed.
+    expect(canonicalSubmission(fixture, 1)).toBe(["learnr2-fingerprint-v1"].concat(body).join("\n"));
   });
 });
 
@@ -2124,6 +2165,14 @@ test.describe("restoring a download (load_tutorial)", () => {
     expect(laundered.answers.find((a) => a.id === "reflection-locked").answer).toBe("The model answer, pasted in.");
     expect(laundered.loadedFrom.verified).toBe("invalid");
     expect(laundered.fingerprint).toBe(sha256(canonicalSubmission(laundered)));
+    // A file fingerprinted the old way (version 1 text) still verifies; one
+    // passed off as another tutorial's does not.
+    const old = JSON.parse(JSON.stringify(original));
+    old.fingerprint = sha256(canonicalSubmission(old, 1));
+    expect((await loadThenDownload(page, asFile(old))).loadedFrom.verified).toBe("valid");
+    const renamed = JSON.parse(JSON.stringify(original));
+    renamed.version = "9.9.9";
+    expect((await loadThenDownload(page, asFile(renamed))).loadedFrom.verified).toBe("invalid");
     // Deleting the verdict from the new file breaks its fingerprint.
     const stripped = JSON.parse(JSON.stringify(laundered));
     delete stripped.loadedFrom.verified;
