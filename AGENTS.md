@@ -250,6 +250,15 @@ subsections) behind a Continue button. Verified against real renders.
   and `{webr}` cells) get a lighter output style. Quarto's `filename`
   label is itself a `<pre>`, excluded explicitly. Authoring convention:
   `vignettes/translating.qmd`, "Code, commands and output".
+- **The free-response box is monospace** (2026-12), CSS only
+  (`.learnr2-textarea`). In techne.tutorials 413 of 699 questions ask for
+  a pasted command and its output, and in the page's proportional font
+  the columns of `search()` never lined up, while the box held 71
+  characters a line against 86 in the `{.output}` block under it. Now 81,
+  measured on a real render at 1280px. It still soft-wraps, so in a
+  window under about 1000px a 59-column row breaks; that is deliberate,
+  since a no-wrap box would run typed prose off the edge. The one-line
+  `validate = "integer"` input is not a textarea and keeps the page font.
 - **Shared widget pieces** (2026-10): `makeStatus()`, `setFeedback()`,
   `makeControls()`, `lockGraded()`, `wireTryAgain()` and
   `questionTextId()` sit above `buildChoiceQuestion()`. The four builders

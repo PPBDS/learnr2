@@ -1,5 +1,9 @@
 # learnr2 (development version)
 
+* The free-response text box is monospace, at the size of a code block, so
+  a command and its output pasted from a terminal keeps its columns and
+  fits about as many characters a line as an output block. Long lines
+  still wrap.
 * The screenshot box says how to take a screenshot on the reader's own
   system: `Cmd+Ctrl+Shift+4` on a Mac, `Win+Shift+S` on Windows,
   `Ctrl+Shift+Show windows` on a Chromebook. It also names only the

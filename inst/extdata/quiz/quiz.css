@@ -60,9 +60,17 @@
   max-width: 20rem;
 }
 
+/* The free-response box is monospace, at the size of a code block: most
+   answers are a command and its output pasted from a terminal, and in the
+   page's proportional font the columns of that output (search(), ls -l, a
+   tibble) never lined up, while the larger type fit about 15 fewer
+   characters a line than the ```{.output} block showing our answer just
+   below, so a paste wrapped where ours did not. Long lines still wrap, for
+   the answers that are prose. Same font stack as Quarto's code blocks. */
 .learnr2-textarea {
   max-width: 100%;
-  font-family: inherit;
+  font-family: var(--bs-font-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+  font-size: 0.875em;
   resize: vertical;
 }
 

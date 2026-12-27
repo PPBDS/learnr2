@@ -1780,6 +1780,25 @@ test.describe("accessibility and robustness", () => {
     }
   });
 
+  test("the free-response box is monospace, so pasted output keeps its columns; the one-line integer box is not", async ({ page }) => {
+    await page.goto("/reflection-locked");
+    const box = await page.locator("textarea.learnr2-textarea").evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const c = document.createElement("canvas").getContext("2d");
+      c.font = cs.fontSize + " " + cs.fontFamily;
+      return { family: cs.fontFamily, narrow: c.measureText("iiii").width, wide: c.measureText("MMMM").width,
+               size: parseFloat(cs.fontSize), body: parseFloat(getComputedStyle(document.body).fontSize), ws: cs.whiteSpace };
+    });
+    expect(box.family).toMatch(/monospace/);
+    expect(box.narrow).toBeCloseTo(box.wide, 1);
+    expect(box.size).toBeLessThan(box.body);
+    // Still wraps: a prose answer must not run off the edge.
+    expect(box.ws).toBe("pre-wrap");
+    await page.goto("/reflection-editable-integer");
+    const family = await page.locator("input.learnr2-text-input").evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(family).not.toMatch(/monospace/);
+  });
+
   test("an empty reflection is refused rather than submitted and locked", async ({ page }) => {
     await page.goto("/download-answers");
     await page.evaluate(() => localStorage.clear());
