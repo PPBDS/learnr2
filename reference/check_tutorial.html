@@ -25,7 +25,7 @@ package's test should call."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9004</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -154,7 +154,7 @@ bare <code><a href="question.html">question()</a></code> fails at render time.</
 <code>exercise=</code> that some <code>{webr}</code> cell defines, and no graded exercise
 (one with a <code>check: true</code> cell) has a <code>.solution</code> div, which the
 grader cannot read.</p></li>
-</ul><p>Five further checks report <em>warnings</em> rather than errors: with
+</ul><p>Six further checks report <em>warnings</em> rather than errors: with
 <code>error = TRUE</code> they are shown as one warning and do not stop. They cover
 house style that a tutorial can violate and still work:</p><ul><li><p><code>fences</code> – every fenced code block names a language (<code>```bash</code>,
 <code>```r</code>) or is marked <code>```{.output}</code>. A bare <code>```</code>
@@ -173,6 +173,12 @@ up to at most ten minutes of <code>max_seconds</code>. A recording takes about
 3KB a second of the browser's storage, which is about 5MB for the
 whole site, shared with every screenshot and every other tutorial
 served from the same address.</p></li>
+<li><p><code>ids</code> – every exercise cell with <code>persist: true</code> also has an
+<code>#| id:</code> of its own, usually the exercise name. Without one,
+'quarto-live' saves the reader's code under the cell's position in
+the document (<code>webr-7</code>), so adding or removing a <code>{webr}</code> cell in a
+later version of the tutorial moves every reader's saved code onto
+the wrong exercise.</p></li>
 <li><p><code>language</code> – if the YAML header sets <code>lang:</code>, learnr2 ships interface
 strings for that language, so the Continue and Submit buttons match
 the rest of the page. Without a translation they stay English. See
@@ -183,7 +189,7 @@ one.</p></li>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">qmd</span> <span class="op">&lt;-</span> <span class="fu"><a href="create_tutorial.html">create_tutorial</a></span><span class="op">(</span><span class="st">"checked"</span>, dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span>, open <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Created tutorial: /tmp/RtmpxS08Qg/file18df6470b87f/checked/checked.qmd</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Created tutorial: /tmp/RtmpKS8hZB/file1b88a52b112/checked/checked.qmd</span>
 <span class="r-in"><span><span class="fu">check_tutorial</span><span class="op">(</span><span class="va">qmd</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Break the template, then see the problems instead of an error.</span></span></span>
@@ -193,9 +199,9 @@ one.</p></li>
 <span class="r-in"><span><span class="va">problems</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"check"</span>, <span class="st">"message"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                                                               message</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  echo line 18 (student-information-1): widget chunk needs `#| echo: false`.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  echo     line 57 (a-quiz-question-1): widget chunk needs `#| echo: false`.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  echo        line 70 (your-answers-1): widget chunk needs `#| echo: false`.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  echo        line 80 (your-answers-2): widget chunk needs `#| echo: false`.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  echo     line 58 (a-quiz-question-1): widget chunk needs `#| echo: false`.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  echo        line 71 (your-answers-1): widget chunk needs `#| echo: false`.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  echo        line 81 (your-answers-2): widget chunk needs `#| echo: false`.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">dirname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">dirname</a></span><span class="op">(</span><span class="va">qmd</span><span class="op">)</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>

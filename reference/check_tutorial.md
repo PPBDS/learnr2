@@ -132,7 +132,7 @@ Each check has a name, used in `skip`:
   `check: true` cell) has a `.solution` div, which the grader cannot
   read.
 
-Five further checks report *warnings* rather than errors: with
+Six further checks report *warnings* rather than errors: with
 `error = TRUE` they are shown as one warning and do not stop. They cover
 house style that a tutorial can violate and still work:
 
@@ -158,6 +158,13 @@ house style that a tutorial can violate and still work:
   site, shared with every screenshot and every other tutorial served
   from the same address.
 
+- `ids` – every exercise cell with `persist: true` also has an `#| id:`
+  of its own, usually the exercise name. Without one, 'quarto-live'
+  saves the reader's code under the cell's position in the document
+  (`webr-7`), so adding or removing a `{webr}` cell in a later version
+  of the tutorial moves every reader's saved code onto the wrong
+  exercise.
+
 - `language` – if the YAML header sets `lang:`, learnr2 ships interface
   strings for that language, so the Continue and Submit buttons match
   the rest of the page. Without a translation they stay English. See the
@@ -169,7 +176,7 @@ house style that a tutorial can violate and still work:
 
 ``` r
 qmd <- create_tutorial("checked", dir = tempfile(), open = FALSE)
-#> Created tutorial: /tmp/RtmpxS08Qg/file18df6470b87f/checked/checked.qmd
+#> Created tutorial: /tmp/RtmpKS8hZB/file1b88a52b112/checked/checked.qmd
 check_tutorial(qmd)
 
 # Break the template, then see the problems instead of an error.
@@ -179,9 +186,9 @@ problems <- check_tutorial(qmd, error = FALSE)
 problems[, c("check", "message")]
 #>   check                                                               message
 #> 1  echo line 18 (student-information-1): widget chunk needs `#| echo: false`.
-#> 2  echo     line 57 (a-quiz-question-1): widget chunk needs `#| echo: false`.
-#> 3  echo        line 70 (your-answers-1): widget chunk needs `#| echo: false`.
-#> 4  echo        line 80 (your-answers-2): widget chunk needs `#| echo: false`.
+#> 2  echo     line 58 (a-quiz-question-1): widget chunk needs `#| echo: false`.
+#> 3  echo        line 71 (your-answers-1): widget chunk needs `#| echo: false`.
+#> 4  echo        line 81 (your-answers-2): widget chunk needs `#| echo: false`.
 
 unlink(dirname(dirname(qmd)), recursive = TRUE)
 ```

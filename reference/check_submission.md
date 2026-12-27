@@ -5,17 +5,18 @@ Every file from
 ends with a `fingerprint`, a SHA-256 of its identifying content, and a
 `loadedFrom` block when the page it came from had been restored from an
 earlier download. This recomputes the fingerprint from the file's own
-`time`, device id, `loadedFrom`, info fields and answers and says
-whether it still matches, then reports where the file came from. A file
-whose name or answers were edited by hand after downloading fails the
-check. So does a file edited and then loaded back into the tutorial to
-be downloaded afresh: the load checks the file it is given and records
-the result in `loadedFrom` as `verified`, and the summary says when that
-earlier file had been edited. It is not proof of anything: the scheme
-runs in the browser with no secret, so a reader who studies `quiz.js`
-can regenerate a fingerprint. It catches the ordinary case, a copied
-file with the name changed, and makes a resubmission traceable to the
-file it grew from.
+`package`, `version`, `tutorial`, `time`, device id, `loadedFrom`, info
+fields and answers and says whether it still matches (a file downloaded
+before the first three were covered is checked the way it was made),
+then reports where the file came from. A file whose name or answers were
+edited by hand after downloading fails the check. So does a file edited
+and then loaded back into the tutorial to be downloaded afresh: the load
+checks the file it is given and records the result in `loadedFrom` as
+`verified`, and the summary says when that earlier file had been edited.
+It is not proof of anything: the scheme runs in the browser with no
+secret, so a reader who studies `quiz.js` can regenerate a fingerprint.
+It catches the ordinary case, a copied file with the name changed, and
+makes a resubmission traceable to the file it grew from.
 
 ## Usage
 

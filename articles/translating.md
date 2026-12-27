@@ -41,7 +41,7 @@ directory.
 | `knitr::opts_chunk$set(echo = FALSE)` in setup | `#| echo: false` on every widget chunk, never a document-wide setting |
 | the `info_section.Rmd` child document | a chunk calling [`learnr2::student_info()`](https://ppbds.github.io/learnr2/reference/student_info.md) |
 | the `download_answers.Rmd` child document | a minutes [`question()`](https://ppbds.github.io/learnr2/reference/question.md) chunk and a [`learnr2::download_answers_button()`](https://ppbds.github.io/learnr2/reference/download_answers_button.md) chunk |
-| an `exercise = TRUE` chunk | a [webr](https://github.com/cardiomoon/webr) cell with `label`, `exercise` and `persist: true` |
+| an `exercise = TRUE` chunk | a [webr](https://github.com/cardiomoon/webr) cell with `label`, `exercise`, `persist: true` and `id` |
 | an `ex1-setup` chunk | a [webr](https://github.com/cardiomoon/webr) cell with `setup: true` and the same `exercise`, or the setup inlined |
 | `ex1-hint`, `ex1-hint-1`, … chunks | `.hint` fenced divs |
 | an `ex1-solution` chunk, ungraded | a `.solution` fenced div |
@@ -215,7 +215,7 @@ A **learnr** exercise chunk:
 ```
 ````
 
-becomes a [webr](https://github.com/cardiomoon/webr) cell with three
+becomes a [webr](https://github.com/cardiomoon/webr) cell with four
 options:
 
 ```` default
@@ -223,6 +223,7 @@ options:
 #| label: functions-and-packages-2
 #| exercise: ex_load_tidyverse
 #| persist: true
+#| id: ex_load_tidyverse
 ______
 glimpse(mtcars)
 ```
@@ -234,6 +235,13 @@ glimpse(mtcars)
 - `persist: true` saves the reader’s typed code in their browser so it
   survives a reload and appears in the downloaded answers. Without it,
   their code is saved nowhere.
+- `id` names the place that code is saved, and is the exercise name
+  again. Without it the code is saved under the cell’s position in the
+  document, so adding or removing a
+  [webr](https://github.com/cardiomoon/webr) cell in a later version of
+  the tutorial moves every reader’s saved code onto the wrong exercise.
+  Adding an `id` to an exercise that readers have already worked on
+  starts that exercise’s saved code afresh, once.
 
 Keep whatever starter code the source had, whether empty, a leading
 comment, or **tutorial.helpers**’ `____` blanks. Drop chunk options that

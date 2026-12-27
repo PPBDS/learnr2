@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9004</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -116,7 +116,7 @@
 </tr>
 <tr class="even">
 <td>an <code>exercise = TRUE</code> chunk</td>
-<td>a <a href="https://github.com/cardiomoon/webr" class="external-link">webr</a> cell with <code>label</code>, <code>exercise</code> and <code>persist: true</code>
+<td>a <a href="https://github.com/cardiomoon/webr" class="external-link">webr</a> cell with <code>label</code>, <code>exercise</code>, <code>persist: true</code> and <code>id</code>
 </td>
 </tr>
 <tr class="odd">
@@ -255,14 +255,15 @@
 <p>A <strong>learnr</strong> exercise chunk:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>```{r exercise-1, exercise = TRUE}</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>```</span></code></pre></div>
-<p>becomes a <a href="https://github.com/cardiomoon/webr" class="external-link">webr</a> cell with three options:</p>
+<p>becomes a <a href="https://github.com/cardiomoon/webr" class="external-link">webr</a> cell with four options:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>```{webr}</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>#| label: functions-and-packages-2</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>#| exercise: ex_load_tidyverse</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>#| persist: true</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>______</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>glimpse(mtcars)</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>```</span></code></pre></div>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>#| id: ex_load_tidyverse</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>______</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>glimpse(mtcars)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>```</span></code></pre></div>
 <ul>
 <li>
 <code>label</code> follows the convention above.</li>
@@ -270,6 +271,8 @@
 <code>exercise</code> is any stable id. The bundled tutorial uses snake case, like <code>ex_total</code>, to keep it visibly distinct from the dashed label.</li>
 <li>
 <code>persist: true</code> saves the reader’s typed code in their browser so it survives a reload and appears in the downloaded answers. Without it, their code is saved nowhere.</li>
+<li>
+<code>id</code> names the place that code is saved, and is the exercise name again. Without it the code is saved under the cell’s position in the document, so adding or removing a <a href="https://github.com/cardiomoon/webr" class="external-link">webr</a> cell in a later version of the tutorial moves every reader’s saved code onto the wrong exercise. Adding an <code>id</code> to an exercise that readers have already worked on starts that exercise’s saved code afresh, once.</li>
 </ul>
 <p>Keep whatever starter code the source had, whether empty, a leading comment, or <strong>tutorial.helpers</strong>’ <code>____</code> blanks. Drop chunk options that mean nothing in the browser: <code>exercise.lines</code>, <code>exercise.timelimit</code>, <code>exercise.cap</code>, <code>exercise.df_print</code>, <code>exercise.blanks</code>, <code>message</code> and <code>warning</code>.</p>
 <section class="level3"><h3 id="exercise-setup">Exercise setup<a class="anchor" aria-label="anchor" href="#exercise-setup"></a>

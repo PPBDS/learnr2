@@ -92,8 +92,9 @@ confirmation before an incomplete download names only the unanswered
 questions in sections the reader has reached.
 
 The file ends with two fields for the grader. `fingerprint` is a SHA-256
-of the submission's identifying content (time, device id, `loadedFrom`,
-the info fields and every answer), so a name or an answer edited by hand
+of the submission's identifying content (the package, version and
+tutorial it is for, time, device id, `loadedFrom`, the info fields and
+every answer), so a name, an answer or the tutorial named edited by hand
 in the file no longer matches it;
 [`check_submission()`](https://ppbds.github.io/learnr2/reference/check_submission.md)
 recomputes and compares. `loadedFrom` is `null` unless the page was
@@ -114,7 +115,7 @@ file tamper-proof.
 
 ``` r
 download_answers_button()
-#> <div class="learnr2-download-answers" data-learnr2-download="eyJmaWxlbmFtZVByZWZpeCI6ImxlYXJucjItYW5zd2VycyIsImxhYmVsIjpudWxsLCJwYWNr&#10;YWdlIjpudWxsLCJ2ZXJzaW9uIjpudWxsLCJ0dXRvcmlhbCI6bnVsbCwidGl0bGUiOm51bGws&#10;ImxlYXJucjJWZXJzaW9uIjoiMC4yLjAuOTAwNCJ9">
+#> <div class="learnr2-download-answers" data-learnr2-download="eyJmaWxlbmFtZVByZWZpeCI6ImxlYXJucjItYW5zd2VycyIsImxhYmVsIjpudWxsLCJwYWNr&#10;YWdlIjpudWxsLCJ2ZXJzaW9uIjpudWxsLCJ0dXRvcmlhbCI6bnVsbCwidGl0bGUiOm51bGws&#10;ImxlYXJucjJWZXJzaW9uIjoiMC4yLjAuOTAwNSJ9">
 #>   <noscript>This button requires JavaScript.</noscript>
 #> </div>
 ```

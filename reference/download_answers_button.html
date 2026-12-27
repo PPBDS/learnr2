@@ -25,7 +25,7 @@ to an email or upload to an LMS)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9004</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -133,8 +133,9 @@ says how far they got (sections revealed, questions answered), and the
 confirmation before an incomplete download names only the unanswered
 questions in sections the reader has reached.</p>
 <p>The file ends with two fields for the grader. <code>fingerprint</code> is a SHA-256
-of the submission's identifying content (time, device id, <code>loadedFrom</code>,
-the info fields and every answer), so a name or an answer edited by hand
+of the submission's identifying content (the package, version and
+tutorial it is for, time, device id, <code>loadedFrom</code>, the info fields and
+every answer), so a name, an answer or the tutorial named edited by hand
 in the file no longer matches it; <code><a href="check_submission.html">check_submission()</a></code> recomputes and
 compares. <code>loadedFrom</code> is <code>null</code> unless the page was restored from an
 earlier download (<code><a href="load_tutorial.html">load_tutorial()</a></code> or the page's Load Answers button),
@@ -152,7 +153,7 @@ do not make the file tamper-proof.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">download_answers_button</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;div class="learnr2-download-answers" data-learnr2-download="eyJmaWxlbmFtZVByZWZpeCI6ImxlYXJucjItYW5zd2VycyIsImxhYmVsIjpudWxsLCJwYWNr&amp;#10;YWdlIjpudWxsLCJ2ZXJzaW9uIjpudWxsLCJ0dXRvcmlhbCI6bnVsbCwidGl0bGUiOm51bGws&amp;#10;ImxlYXJucjJWZXJzaW9uIjoiMC4yLjAuOTAwNCJ9"&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;div class="learnr2-download-answers" data-learnr2-download="eyJmaWxlbmFtZVByZWZpeCI6ImxlYXJucjItYW5zd2VycyIsImxhYmVsIjpudWxsLCJwYWNr&amp;#10;YWdlIjpudWxsLCJ2ZXJzaW9uIjpudWxsLCJ0dXRvcmlhbCI6bnVsbCwidGl0bGUiOm51bGws&amp;#10;ImxlYXJucjJWZXJzaW9uIjoiMC4yLjAuOTAwNSJ9"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   &lt;noscript&gt;This button requires JavaScript.&lt;/noscript&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;/div&gt;</span>
 </code></pre></div>
