@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9005</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,7 +38,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="learnr2-development-version">learnr2 (development version)<a class="anchor" aria-label="anchor" href="#learnr2-development-version"></a></h2>
-<ul><li>The screenshot box says how to take a screenshot on the reader’s own system: <code>Cmd+Ctrl+Shift+4</code> on a Mac, <code>Win+Shift+S</code> on Windows, <code>Ctrl+Shift+Show windows</code> on a Chromebook. It also names only the reader’s own paste key, <code>Cmd+V</code> or <code>Ctrl+V</code>, where it used to give both; the four strings that mention it now take a <code>{key}</code> placeholder. Three new interface strings, <code>screenshot_how_mac</code>, <code>screenshot_how_windows</code> and <code>screenshot_how_chromeos</code>, are translated in French and Spanish.</li>
+<ul><li>The free-response text box is monospace, at the size of a code block, so a command and its output pasted from a terminal keeps its columns and fits about as many characters a line as an output block. Long lines still wrap.</li>
+<li>The screenshot box says how to take a screenshot on the reader’s own system: <code>Cmd+Ctrl+Shift+4</code> on a Mac, <code>Win+Shift+S</code> on Windows, <code>Ctrl+Shift+Show windows</code> on a Chromebook. It also names only the reader’s own paste key, <code>Cmd+V</code> or <code>Ctrl+V</code>, where it used to give both; the four strings that mention it now take a <code>{key}</code> placeholder. Three new interface strings, <code>screenshot_how_mac</code>, <code>screenshot_how_windows</code> and <code>screenshot_how_chromeos</code>, are translated in French and Spanish.</li>
 <li>
 <code><a href="../reference/student_info.html">student_info()</a></code> asks for a name and an email address by default; the ID field is no longer shown unless asked for. The instructor chooses the fields for a whole course with the environment variable <code>LEARNR2_STUDENT_INFO</code> (<code>name,email,id</code>), read when a tutorial is rendered, or with <code>options(learnr2.student_info = )</code> in a session that calls <code><a href="../reference/run_tutorial.html">run_tutorial()</a></code>. An author can pin them with a bare vector of keys, <code>student_info(c("name", "email", "id"))</code>, keeping the translated labels.</li>
 <li>
