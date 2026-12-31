@@ -8,7 +8,9 @@
   seconds a tutorial, which was most of a Docker image build with fifty
   tutorials in it. It also now tries every tutorial and reports all the
   failures together, where it used to stop at the first. `workers` is
-  ignored on Windows.
+  ignored on Windows. The directory a package’s tutorials share is made
+  before the workers start: workers that each made it at the same moment
+  failed with “permission denied”.
 - The free-response text box is monospace, at the size of a code block,
   so a command and its output pasted from a terminal keeps its columns
   and fits about as many characters a line as an output block. Long
