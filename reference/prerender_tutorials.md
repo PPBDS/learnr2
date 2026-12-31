@@ -14,7 +14,8 @@ waiting. Tutorials whose cached render is already current are skipped.
 prerender_tutorials(
   package = NULL,
   output_dir = tools::R_user_dir("learnr2", "cache"),
-  refresh = FALSE
+  refresh = FALSE,
+  workers = 1L
 )
 ```
 
@@ -41,6 +42,15 @@ prerender_tutorials(
 
   Re-render the tutorial even if the cached render is current. Defaults
   to `FALSE`.
+
+- workers:
+
+  How many tutorials to render at once. The default, 1, renders them one
+  after another. A larger number renders that many in parallel, each in
+  its own forked R process, which is what shortens a Docker image build:
+  a render is mostly waiting on Quarto, so four workers take about a
+  quarter of the time on a machine with four cores. Ignored on Windows,
+  where R cannot fork.
 
 ## Value
 

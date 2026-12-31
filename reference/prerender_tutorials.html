@@ -17,7 +17,7 @@ current are skipped."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9006</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,8 @@ current are skipped.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">prerender_tutorials</span><span class="op">(</span></span>
 <span>  package <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  output_dir <span class="op">=</span> <span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/userdir.html" class="external-link">R_user_dir</a></span><span class="op">(</span><span class="st">"learnr2"</span>, <span class="st">"cache"</span><span class="op">)</span>,</span>
-<span>  refresh <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  refresh <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  workers <span class="op">=</span> <span class="fl">1L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -88,6 +89,15 @@ which races with the browser actually loading the page when
 <dt id="arg-refresh">refresh<a class="anchor" aria-label="anchor" href="#arg-refresh"></a></dt>
 <dd><p>Re-render the tutorial even if the cached render is
 current. Defaults to <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-workers">workers<a class="anchor" aria-label="anchor" href="#arg-workers"></a></dt>
+<dd><p>How many tutorials to render at once. The default, 1,
+renders them one after another. A larger number renders that many in
+parallel, each in its own forked R process, which is what shortens a
+Docker image build: a render is mostly waiting on Quarto, so four
+workers take about a quarter of the time on a machine with four cores.
+Ignored on Windows, where R cannot fork.</p></dd>
 
 </dl></div>
     <div class="section level2">
