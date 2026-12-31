@@ -7,7 +7,8 @@
 prerender_tutorials(
   package = NULL,
   output_dir = tools::R_user_dir("learnr2", "cache"),
-  refresh = FALSE
+  refresh = FALSE,
+  workers = 1L
 )
 }
 \arguments{
@@ -25,6 +26,13 @@ which races with the browser actually loading the page when
 
 \item{refresh}{Re-render the tutorial even if the cached render is
 current. Defaults to \code{FALSE}.}
+
+\item{workers}{How many tutorials to render at once. The default, 1,
+renders them one after another. A larger number renders that many in
+parallel, each in its own forked R process, which is what shortens a
+Docker image build: a render is mostly waiting on Quarto, so four
+workers take about a quarter of the time on a machine with four cores.
+Ignored on Windows, where R cannot fork.}
 }
 \value{
 A data frame, invisibly, with one row per Quarto tutorial and

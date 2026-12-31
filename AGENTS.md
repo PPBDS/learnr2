@@ -455,6 +455,21 @@ subsections) behind a Continue button. Verified against real renders.
   before forwarding and showed a 404. It honours a `BROWSER` env var ahead
   of R's `browser` option, which is `xdg-open` with nothing to open in a
   container.
+- **`prerender_tutorials(workers =)` forks** (2026-12), in `render_each()`.
+  A Docker image build spent 391 of its 720 seconds rendering 55
+  tutorials one at a time. Workers are `parallel::mclapply()` forks, not
+  a cluster of fresh sessions, so options, the environment and a
+  `load_all()` package come along for free; Windows cannot fork and
+  renders serially with a message. Safe because each render stays inside
+  its own `root/<package>/<name>/` and its own process, so
+  `with_tutorial_env()`'s variables cannot cross. The one shared thing
+  was `dir_fingerprint()`'s temporary file: forks share `tempdir()` and
+  the state `tempfile()` names come from, so its name carries the pid.
+  Checked on 15 real tutorials: 56 s serially, 19 s with four workers,
+  same 759 files, every page naming its own tutorial. Failures are
+  collected and reported together, in serial mode too. Unit tests list
+  three fake tutorials (`local_three_tutorials()`), because learnr2 ships
+  one and one tutorial never forks.
 - **Never infer network state from error wording.** `probe_server()` once
   grepped a `url()` error for "refused" to mean "port free"; on Windows the
   wording differs and `run_tutorial()` refused to start. `port_listening()`

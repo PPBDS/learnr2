@@ -185,6 +185,12 @@ run_tutorial <- function(name = NULL,
 #'   Defaults to `NULL`, which renders the Quarto tutorials of every
 #'   installed package.
 #' @inheritParams run_tutorial
+#' @param workers How many tutorials to render at once. The default, 1,
+#'   renders them one after another. A larger number renders that many in
+#'   parallel, each in its own forked R process, which is what shortens a
+#'   Docker image build: a render is mostly waiting on Quarto, so four
+#'   workers take about a quarter of the time on a machine with four cores.
+#'   Ignored on Windows, where R cannot fork.
 #'
 #' @return A data frame, invisibly, with one row per Quarto tutorial and
 #'   columns `package`, `name`, `html` (the rendered file) and `rendered`
@@ -216,12 +222,23 @@ run_tutorial <- function(name = NULL,
 #' }
 prerender_tutorials <- function(package = NULL,
                                 output_dir = tools::R_user_dir("learnr2", "cache"),
-                                refresh = FALSE) {
+                                refresh = FALSE,
+                                workers = 1L) {
+  workers <- check_workers(workers)
   tutorials <- available_tutorials(package = package)
   root <- fs::path_abs(output_dir)
-  rows <- lapply(seq_len(nrow(tutorials)), function(i) {
-    tutorial <- tutorials[i, , drop = FALSE]
-    result <- ensure_rendered(tutorial, root, refresh = refresh)
+  items <- lapply(seq_len(nrow(tutorials)), function(i) tutorials[i, , drop = FALSE])
+  results <- render_each(items, root, refresh = refresh, workers = workers)
+
+  failed <- vapply(results, function(r) !is.null(r$error), logical(1))
+  if (any(failed)) {
+    stop(
+      sum(failed), " of ", length(results), " tutorial(s) failed to render:\n",
+      paste0("  ", vapply(results[failed], function(r) r$error, character(1)), collapse = "\n"),
+      call. = FALSE
+    )
+  }
+  rows <- Map(function(tutorial, result) {
     data.frame(
       package = tutorial$package,
       name = tutorial$name,
@@ -229,7 +246,7 @@ prerender_tutorials <- function(package = NULL,
       rendered = result$rendered,
       stringsAsFactors = FALSE
     )
-  })
+  }, items, results)
   out <- if (length(rows) > 0) {
     do.call(rbind, rows)
   } else {
@@ -245,6 +262,69 @@ prerender_tutorials <- function(package = NULL,
     " already current, in ", root
   )
   invisible(out)
+}
+
+# `workers` as one whole number, at least 1.
+check_workers <- function(workers) {
+  ok <- is.numeric(workers) && length(workers) == 1 && !is.na(workers) &&
+    workers >= 1 && workers == floor(workers)
+  if (!ok) {
+    stop("`workers` must be a single whole number, 1 or more.", call. = FALSE)
+  }
+  as.integer(workers)
+}
+
+# Forked workers exist everywhere but Windows. A function so tests can
+# pretend to be on Windows.
+can_fork <- function() {
+  !identical(.Platform$OS.type, "windows")
+}
+
+# ensure_rendered() for each tutorial, `workers` at a time. Each element of
+# the result is ensure_rendered()'s list, or list(error = "<message>").
+#
+# Every tutorial is tried and the failures reported together: with several
+# renders running at once there is no "first" failure to stop at, and an
+# image build that stopped at one bad tutorial would say nothing about the
+# other fifty.
+#
+# The workers are forks (parallel::mclapply()), not a cluster of fresh R
+# sessions: a fork carries the session's options, its environment and a
+# pkgload::load_all() copy of a package with it, which fresh sessions would
+# each have to be handed. What makes concurrent renders safe is that each
+# works only inside its own root/<package>/<name>/ and in its own process,
+# so the LEARNR2_TUTORIAL_* variables with_tutorial_env() sets belong to
+# one render (see also dir_fingerprint()'s temporary file).
+render_each <- function(items, root, refresh = FALSE, workers = 1L) {
+  one <- function(tutorial) {
+    tryCatch(
+      ensure_rendered(tutorial, root, refresh = refresh),
+      error = function(e) {
+        list(error = paste0(tutorial$package, "/", tutorial$name, ": ", conditionMessage(e)))
+      }
+    )
+  }
+  workers <- min(workers, length(items))
+  if (workers > 1L && !can_fork()) {
+    message("`workers` is ignored on Windows, which cannot fork R: rendering one at a time.")
+    workers <- 1L
+  }
+  if (workers <= 1L) {
+    return(lapply(items, one))
+  }
+  # mc.preschedule = FALSE: one fork per tutorial, handed out as workers
+  # come free, since render times differ several-fold between tutorials.
+  results <- suppressWarnings(
+    parallel::mclapply(items, one, mc.cores = workers, mc.preschedule = FALSE)
+  )
+  # A worker that died (killed for memory, say) leaves NULL or a
+  # "try-error" rather than a result.
+  Map(function(tutorial, result) {
+    if (is.list(result)) {
+      return(result)
+    }
+    list(error = paste0(tutorial$package, "/", tutorial$name, ": the render process stopped without a result."))
+  }, items, results)
 }
 
 # ---------------------------------------------------------------------------
@@ -306,7 +386,10 @@ dir_fingerprint <- function(dirs) {
     files <- sort(as.character(fs::dir_ls(dir, recurse = TRUE, type = "file", all = TRUE)))
     paste(fs::path_rel(files, dir), unname(tools::md5sum(files)))
   }))
-  tmp <- tempfile()
+  # The process id is in the name because prerender_tutorials(workers =)
+  # forks, and forked processes share both tempdir() and the state
+  # tempfile() draws its names from.
+  tmp <- tempfile(paste0("learnr2-", Sys.getpid(), "-"))
   on.exit(unlink(tmp), add = TRUE)
   writeLines(as.character(listing), tmp)
   unname(tools::md5sum(tmp))

@@ -245,6 +245,112 @@ test_that("prerender_tutorials() returns a typed zero-row frame when there is no
   expect_named(res, c("package", "name", "html", "rendered"))
 })
 
+# learnr2 ships one tutorial, and one tutorial never forks, so the workers
+# tests list three made-up ones.
+local_three_tutorials <- function(env = parent.frame()) {
+  root <- withr::local_tempdir(.local_envir = env)
+  names <- c("one", "two", "three")
+  paths <- vapply(names, function(n) {
+    dir <- fs::path(root, n)
+    fs::dir_create(dir)
+    qmd <- fs::path(dir, paste0(n, ".qmd"))
+    writeLines(c("---", paste0("title: \"", n, "\""), "format: live-html", "engine: knitr", "---", "", "Hello."), qmd)
+    as.character(qmd)
+  }, character(1))
+  listing <- data.frame(
+    package = "fake", name = names, title = names, path = unname(paths),
+    stringsAsFactors = FALSE
+  )
+  local_mocked_bindings(available_tutorials = function(...) listing, .env = env)
+  listing
+}
+
+test_that("prerender_tutorials(workers =) renders in forked workers and fills the same cache", {
+  skip_on_os("windows")
+  out_parent <- withr::local_tempdir()
+  local_stub_quarto()
+  listing <- local_three_tutorials()
+
+  out <- suppressMessages(
+    prerender_tutorials(output_dir = out_parent, workers = 2)
+  )
+  # In the order listed, whichever worker finished first.
+  expect_identical(out$name, listing$name)
+  expect_true(all(out$rendered))
+  expect_true(all(fs::file_exists(out$html)))
+  # Each tutorial has its own directory, page, landing page and stamp.
+  dirs <- fs::path(out_parent, out$package, out$name)
+  expect_true(all(fs::file_exists(fs::path(dirs, "index.html"))))
+  stamps <- lapply(fs::path(dirs, "learnr2-tutorial.json"), jsonlite::fromJSON)
+  expect_identical(vapply(stamps, function(s) s$name, character(1)), out$name)
+
+  # The stamps the workers wrote are the ones a serial run accepts.
+  expect_message(
+    again <- prerender_tutorials(output_dir = out_parent),
+    "0 tutorial\\(s\\) rendered"
+  )
+  expect_false(any(again$rendered))
+})
+
+test_that("prerender_tutorials() tries every tutorial and names each failure", {
+  out_parent <- withr::local_tempdir()
+  local_three_tutorials()
+  local_mocked_bindings(
+    quarto_render = function(input, ...) {
+      if (grepl("two", input)) stop("boom")
+      writeLines("<html></html>", fs::path_ext_set(input, "html"))
+    },
+    .package = "quarto"
+  )
+  for (workers in if (learnr2:::can_fork()) 1:2 else 1) {
+    err <- tryCatch(
+      suppressMessages(prerender_tutorials(output_dir = out_parent, workers = workers, refresh = TRUE)),
+      error = function(e) conditionMessage(e)
+    )
+    expect_match(err, "1 of 3 tutorial\\(s\\) failed")
+    expect_match(err, "fake/two: .*boom")
+    # The tutorials either side of the failure were still rendered.
+    expect_true(all(fs::file_exists(fs::path(out_parent, "fake", c("one", "three"), "index.html"))))
+  }
+})
+
+test_that("render_each() reports a worker that died, and falls back to one at a time on Windows", {
+  items <- list(
+    data.frame(package = "p", name = "a", stringsAsFactors = FALSE),
+    data.frame(package = "p", name = "b", stringsAsFactors = FALSE)
+  )
+  local_mocked_bindings(
+    ensure_rendered = function(tutorial, root, refresh = FALSE) {
+      list(html = paste0(tutorial$name, ".html"), work_dir = root, rendered = TRUE)
+    }
+  )
+  local_mocked_bindings(can_fork = function() FALSE)
+  expect_message(
+    res <- learnr2:::render_each(items, "root", workers = 2L),
+    "ignored on Windows"
+  )
+  expect_identical(vapply(res, function(r) r$html, character(1)), c("a.html", "b.html"))
+
+  skip_on_os("windows")
+  local_mocked_bindings(can_fork = function() TRUE)
+  local_mocked_bindings(
+    ensure_rendered = function(tutorial, root, refresh = FALSE) {
+      if (tutorial$name == "b") tools::pskill(Sys.getpid(), tools::SIGKILL)
+      list(html = "a.html", work_dir = root, rendered = TRUE)
+    }
+  )
+  res <- learnr2:::render_each(items, "root", workers = 2L)
+  expect_identical(res[[1]]$html, "a.html")
+  expect_match(res[[2]]$error, "p/b: the render process stopped without a result")
+})
+
+test_that("check_workers() accepts whole numbers from 1 and nothing else", {
+  expect_identical(learnr2:::check_workers(4), 4L)
+  for (bad in list(0, -1, 1.5, NA, "2", c(1, 2), NULL)) {
+    expect_error(learnr2:::check_workers(bad), "`workers` must be a single whole number")
+  }
+})
+
 # ---- serving ------------------------------------------------------------
 
 
