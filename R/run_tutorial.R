@@ -228,6 +228,10 @@ prerender_tutorials <- function(package = NULL,
   tutorials <- available_tutorials(package = package)
   root <- fs::path_abs(output_dir)
   items <- lapply(seq_len(nrow(tutorials)), function(i) tutorials[i, , drop = FALSE])
+  # A package's tutorials all render into root/<package>. Workers that each
+  # create that directory at the same moment fail with "permission denied",
+  # so it is made here, before any of them starts.
+  fs::dir_create(fs::path(root, unique(tutorials$package)))
   results <- render_each(items, root, refresh = refresh, workers = workers)
 
   failed <- vapply(results, function(r) !is.null(r$error), logical(1))
@@ -292,7 +296,8 @@ can_fork <- function() {
 # sessions: a fork carries the session's options, its environment and a
 # pkgload::load_all() copy of a package with it, which fresh sessions would
 # each have to be handed. What makes concurrent renders safe is that each
-# works only inside its own root/<package>/<name>/ and in its own process,
+# works only inside its own root/<package>/<name>/ (prerender_tutorials()
+# makes the shared root/<package> beforehand) and in its own process,
 # so the LEARNR2_TUTORIAL_* variables with_tutorial_env() sets belong to
 # one render (see also dir_fingerprint()'s temporary file).
 render_each <- function(items, root, refresh = FALSE, workers = 1L) {
