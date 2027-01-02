@@ -344,6 +344,27 @@ test_that("render_each() reports a worker that died, and falls back to one at a 
   expect_match(res[[2]]$error, "p/b: the render process stopped without a result")
 })
 
+test_that("prerender_tutorials() makes each package's directory before the workers start", {
+  out <- withr::local_tempdir()
+  root <- fs::path(out, "cache")
+  local_mocked_bindings(
+    available_tutorials = function(package = NULL) {
+      data.frame(
+        package = c("p", "p", "q"), name = c("a", "b", "c"),
+        path = c("a.qmd", "b.qmd", "c.qmd"), stringsAsFactors = FALSE
+      )
+    },
+    render_each = function(items, root, refresh = FALSE, workers = 1L) {
+      lapply(items, function(tutorial) {
+        made <- fs::dir_exists(fs::path(root, tutorial$package))
+        list(html = "x.html", work_dir = root, rendered = unname(made))
+      })
+    }
+  )
+  res <- suppressMessages(prerender_tutorials(output_dir = root, workers = 2))
+  expect_true(all(res$rendered))
+})
+
 test_that("check_workers() accepts whole numbers from 1 and nothing else", {
   expect_identical(learnr2:::check_workers(4), 4L)
   for (bad in list(0, -1, 1.5, NA, "2", c(1, 2), NULL)) {
