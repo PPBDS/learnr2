@@ -13,9 +13,9 @@ check_submission(path)
 Invisibly, a list: \code{time} (POSIXct, UTC, or \code{NULL}), \code{name},
 \code{email}, \code{device} (the per-device id), \code{progress} (how far the reader
 got: sections revealed and questions answered, as a list, or \code{NULL}),
-\code{fingerprint} (one of \code{"valid"}, \code{"invalid"}, \code{"missing"},
-\code{"unchecked"}), \code{loaded_from} (the file's provenance block as a
-list, or \code{NULL}; its \code{verified} is the same four-way verdict on the
+\code{fingerprint} (one of \code{"valid"}, \code{"invalid"}, \code{"missing"}),
+\code{loaded_from} (the file's provenance block as a
+list, or \code{NULL}; its \code{verified} is the verdict on the
 file the page was restored from, absent in files from before learnr2
 recorded it), \code{screenshots} and \code{recordings} (how many answers
 are pasted images and voice recordings). Also prints a summary.
@@ -38,10 +38,6 @@ anything: the scheme runs in the browser with no secret, so a reader who
 studies \code{quiz.js} can regenerate a fingerprint. It catches the ordinary
 case, a copied file with the name changed, and makes a resubmission
 traceable to the file it grew from.
-}
-\details{
-SHA-256 comes from \code{tools::sha256sum()}, available from R 4.5.0; on an
-older R the fingerprint is reported as \code{"unchecked"}.
 }
 \examples{
 answers <- tempfile(fileext = ".json")

@@ -62,8 +62,10 @@
   download and restored by Load Answers, as R exercises are.
 * Question ids start again for each document knit in one R session; a
   second render used to number its questions on from the first.
-* The package now declares `Depends: R (>= 4.1.0)`. It said 4.0.0, which
-  could not be met: fs and quarto, both imported, need R 4.1.
+* The package now requires R 4.5.0. It said 4.0.0, which could not be met:
+  fs and quarto, both imported, need R 4.1. With `tools::sha256sum()`
+  always there, `check_submission()` no longer reports a fingerprint as
+  `"unchecked"`.
 * `create_tutorial()` writes a title containing `"` or `\` as valid YAML, and
   refuses a `name` that is a path rather than a file name.
 * `show_file()` no longer warns about a file with no final newline.

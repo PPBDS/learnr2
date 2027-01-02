@@ -333,7 +333,9 @@ subsections) behind a Continue button. Verified against real renders.
   verdict is appended to the `loadedFrom=` line only when present, so
   files from before it still check. `sha256Hex()` returns null without SubtleCrypto (plain
   http from a non-local address) and `check_submission()` then reports
-  "missing"; `tools::sha256sum()` needs R >= 4.5, reported as "unchecked".
+  "missing". Only the browser produces "unchecked" (no SubtleCrypto at
+  load time): R's own branch for it went when the package came to
+  require R 4.5.0, where `tools::sha256sum()` arrived.
 - **The download file's header comes through the environment** (2026-11).
   `render_tutorials()` copies a tutorial into a work directory before
   Quarto renders it, and Quarto knits in its own R process, so the knit

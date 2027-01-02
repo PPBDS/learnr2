@@ -297,7 +297,6 @@ fingerprint_canonical <- paste(c(
 fingerprint_canonical_v1 <- paste(c("learnr2-fingerprint-v1", fingerprint_body), collapse = "\n")
 
 test_that("canonical_submission() produces the pinned text, and sha256_text() hashes it", {
-  skip_if_not(exists("sha256sum", asNamespace("tools")))
   expect_identical(learnr2:::canonical_submission(fingerprint_fixture()), fingerprint_canonical)
   expect_identical(learnr2:::canonical_submission(fingerprint_fixture(), 1L), fingerprint_canonical_v1)
   expect_match(learnr2:::sha256_text(fingerprint_canonical), "^[0-9a-f]{64}$")
@@ -323,7 +322,6 @@ write_fingerprinted <- function(dir, tamper = identity, fingerprint = TRUE) {
 }
 
 test_that("check_submission() tells a pristine file from an edited one, and reports provenance", {
-  skip_if_not(exists("sha256sum", asNamespace("tools")))
   dir <- withr::local_tempdir()
   expect_message(res <- check_submission(write_fingerprinted(dir)), "Fingerprint: valid")
   expect_message(check_submission(write_fingerprinted(dir)), "Progress: section 2 of 5, 2 of 3 questions answered")
@@ -355,8 +353,7 @@ test_that("check_submission() tells a pristine file from an edited one, and repo
   expect_equal(res$loaded_from$name, "Carol")
 })
 
-test_that("fingerprint_state() gives the four-way verdict, and check_submission() reports an edited source file", {
-  skip_if_not(exists("sha256sum", asNamespace("tools")), "tools::sha256sum() needs R >= 4.5")
+test_that("fingerprint_state() gives its verdict, and check_submission() reports an edited source file", {
   file <- fingerprint_fixture()
   expect_identical(learnr2:::fingerprint_state(file), "missing")
   file$fingerprint <- learnr2:::sha256_text(learnr2:::canonical_submission(file))

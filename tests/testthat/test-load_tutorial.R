@@ -83,17 +83,15 @@ test_that("restore_entries() rebuilds quiz.js's saved shapes and drops what matc
   expect_null(by_id[["loaded-from"]]$value$fingerprint)
   # ...with a verdict on the file itself: none here, since it has no fingerprint.
   expect_equal(by_id[["loaded-from"]]$value$verified, "missing")
-  if (exists("sha256sum", asNamespace("tools"))) {
-    signed <- answers
-    signed$fingerprint <- learnr2:::sha256_text(learnr2:::canonical_submission(signed))
-    verdict <- function(file) {
-      e <- suppressWarnings(learnr2:::restore_entries(file, w))
-      e[[length(e)]]$value$verified
-    }
-    expect_equal(verdict(signed), "valid")
-    signed$answers[[3]]$answer <- "Edited by hand."
-    expect_equal(verdict(signed), "invalid")
+  signed <- answers
+  signed$fingerprint <- learnr2:::sha256_text(learnr2:::canonical_submission(signed))
+  verdict <- function(file) {
+    e <- suppressWarnings(learnr2:::restore_entries(file, w))
+    e[[length(e)]]$value$verified
   }
+  expect_equal(verdict(signed), "valid")
+  signed$answers[[3]]$answer <- "Edited by hand."
+  expect_equal(verdict(signed), "invalid")
   expect_equal(by_id[["intro-1"]]$value, list(selected = list("a")))
   expect_equal(by_id[["intro-2"]]$value, list(value = "yes"))
   expect_equal(by_id[["intro-3"]]$value, list(value = "Because.", submitted = TRUE))

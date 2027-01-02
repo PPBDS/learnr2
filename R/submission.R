@@ -500,17 +500,14 @@ encode_submission_time <- function(when) {
 #' case, a copied file with the name changed, and makes a resubmission
 #' traceable to the file it grew from.
 #'
-#' SHA-256 comes from `tools::sha256sum()`, available from R 4.5.0; on an
-#' older R the fingerprint is reported as `"unchecked"`.
-#'
 #' @param path Path to a JSON file downloaded via [download_answers_button()].
 #'
 #' @return Invisibly, a list: `time` (POSIXct, UTC, or `NULL`), `name`,
 #'   `email`, `device` (the per-device id), `progress` (how far the reader
 #'   got: sections revealed and questions answered, as a list, or `NULL`),
-#'   `fingerprint` (one of `"valid"`, `"invalid"`, `"missing"`,
-#'   `"unchecked"`), `loaded_from` (the file's provenance block as a
-#'   list, or `NULL`; its `verified` is the same four-way verdict on the
+#'   `fingerprint` (one of `"valid"`, `"invalid"`, `"missing"`),
+#'   `loaded_from` (the file's provenance block as a
+#'   list, or `NULL`; its `verified` is the verdict on the
 #'   file the page was restored from, absent in files from before learnr2
 #'   recorded it), `screenshots` and `recordings` (how many answers
 #'   are pasted images and voice recordings). Also prints a summary.
@@ -544,8 +541,7 @@ check_submission <- function(path) {
     paste0("Fingerprint: ", switch(state,
       valid = "valid (the file matches what was downloaded)",
       invalid = "INVALID (the file was edited after it was downloaded)",
-      missing = "missing (downloaded before fingerprints, or stripped)",
-      unchecked = "unchecked (tools::sha256sum() needs R 4.5.0 or later)"
+      missing = "missing (downloaded before fingerprints, or stripped)"
     ))
   )
   if (!is.null(from)) {
@@ -680,15 +676,15 @@ media_file_ext <- function(ext) {
 }
 
 # Does a parsed download's `fingerprint` match its content? "valid",
-# "invalid", "missing" (no fingerprint in the file) or "unchecked" (this R
-# has no tools::sha256sum(), which arrived in 4.5.0). Used by
+# "invalid" or "missing" (no fingerprint in the file). Used by
 # check_submission() for the file in hand and by restore_entries() for the
-# file being loaded; fingerprintState() in quiz.js is the same test.
+# file being loaded; fingerprintState() in quiz.js is the same test, with
+# a fourth verdict, "unchecked", for a browser without SubtleCrypto. R had
+# the same verdict for an R without tools::sha256sum() until the package
+# required R 4.5.0, where it arrived.
 fingerprint_state <- function(file) {
   if (!is_string(file$fingerprint)) {
     "missing"
-  } else if (!exists("sha256sum", asNamespace("tools"))) {
-    "unchecked"
   } else if (any(vapply(FINGERPRINT_VERSIONS, function(v) {
     identical(sha256_text(canonical_submission(file, v)), tolower(file$fingerprint))
   }, logical(1)))) {
