@@ -1,4 +1,4 @@
-# learnr2 (development version)
+# learnr2 0.2.2
 
 * `prerender_tutorials()` gains `workers`, the number of tutorials to
   render at once, each in its own forked R process. Rendering was one at a
