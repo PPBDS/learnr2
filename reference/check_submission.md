@@ -36,19 +36,12 @@ check_submission(path)
 Invisibly, a list: `time` (POSIXct, UTC, or `NULL`), `name`, `email`,
 `device` (the per-device id), `progress` (how far the reader got:
 sections revealed and questions answered, as a list, or `NULL`),
-`fingerprint` (one of `"valid"`, `"invalid"`, `"missing"`,
-`"unchecked"`), `loaded_from` (the file's provenance block as a list, or
-`NULL`; its `verified` is the same four-way verdict on the file the page
-was restored from, absent in files from before learnr2 recorded it),
-`screenshots` and `recordings` (how many answers are pasted images and
-voice recordings). Also prints a summary.
-
-## Details
-
-SHA-256 comes from
-[`tools::sha256sum()`](https://rdrr.io/r/tools/sha256sum.html),
-available from R 4.5.0; on an older R the fingerprint is reported as
-`"unchecked"`.
+`fingerprint` (one of `"valid"`, `"invalid"`, `"missing"`),
+`loaded_from` (the file's provenance block as a list, or `NULL`; its
+`verified` is the verdict on the file the page was restored from, absent
+in files from before learnr2 recorded it), `screenshots` and
+`recordings` (how many answers are pasted images and voice recordings).
+Also prints a summary.
 
 ## See also
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +57,7 @@
 <li>The download <code>fingerprint</code> now also covers the <code>package</code>, <code>version</code> and <code>tutorial</code> the file names, so answers cannot be passed off as another tutorial’s. <code><a href="../reference/check_submission.html">check_submission()</a></code> still verifies files downloaded before this.</li>
 <li>Python (<code>{pyodide}</code>) exercises with <code>persist: true</code> are included in the download and restored by Load Answers, as R exercises are.</li>
 <li>Question ids start again for each document knit in one R session; a second render used to number its questions on from the first.</li>
-<li>The package now declares <code>Depends: R (&gt;= 4.1.0)</code>. It said 4.0.0, which could not be met: fs and quarto, both imported, need R 4.1.</li>
+<li>The package now requires R 4.5.0. It said 4.0.0, which could not be met: fs and quarto, both imported, need R 4.1. With <code><a href="https://rdrr.io/r/tools/sha256sum.html" class="external-link">tools::sha256sum()</a></code> always there, <code><a href="../reference/check_submission.html">check_submission()</a></code> no longer reports a fingerprint as <code>"unchecked"</code>.</li>
 <li>
 <code><a href="../reference/create_tutorial.html">create_tutorial()</a></code> writes a title containing <code>"</code> or <code>\</code> as valid YAML, and refuses a <code>name</code> that is a path rather than a file name.</li>
 <li>

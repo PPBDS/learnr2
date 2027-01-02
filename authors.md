@@ -12,13 +12,13 @@
 Source:
 [`DESCRIPTION`](https://github.com/PPBDS/learnr2/blob/main/DESCRIPTION)
 
-Kane D, Vu M (2026). *learnr2: Interactive Tutorials with 'Quarto' and
-'WebR'*. R package version 0.2.1, <https://github.com/PPBDS/learnr2>.
+Kane D, Vu M (2027). *learnr2: Interactive Tutorials with 'Quarto' and
+'WebR'*. R package version 0.2.2, <https://github.com/PPBDS/learnr2>.
 
     @Manual{,
       title = {learnr2: Interactive Tutorials with 'Quarto' and 'WebR'},
       author = {David Kane and Minh Vu},
-      year = {2026},
-      note = {R package version 0.2.1},
+      year = {2027},
+      note = {R package version 0.2.2},
       url = {https://github.com/PPBDS/learnr2},
     }

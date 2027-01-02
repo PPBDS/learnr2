@@ -399,9 +399,11 @@ Verified against real renders.
   present, so files from before it still check. `sha256Hex()` returns
   null without SubtleCrypto (plain http from a non-local address) and
   [`check_submission()`](https://ppbds.github.io/learnr2/reference/check_submission.md)
-  then reports “missing”;
-  [`tools::sha256sum()`](https://rdrr.io/r/tools/sha256sum.html) needs R
-  \>= 4.5, reported as “unchecked”.
+  then reports “missing”. Only the browser produces “unchecked” (no
+  SubtleCrypto at load time): R’s own branch for it went when the
+  package came to require R 4.5.0, where
+  [`tools::sha256sum()`](https://rdrr.io/r/tools/sha256sum.html)
+  arrived.
 - **The download file’s header comes through the environment**
   (2026-11).
   [`render_tutorials()`](https://ppbds.github.io/learnr2/reference/render_tutorials.md)

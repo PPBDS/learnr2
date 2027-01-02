@@ -39,7 +39,7 @@ traceable to the file it grew from."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">learnr2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -107,17 +107,12 @@ traceable to the file it grew from.</p>
     <p>Invisibly, a list: <code>time</code> (POSIXct, UTC, or <code>NULL</code>), <code>name</code>,
 <code>email</code>, <code>device</code> (the per-device id), <code>progress</code> (how far the reader
 got: sections revealed and questions answered, as a list, or <code>NULL</code>),
-<code>fingerprint</code> (one of <code>"valid"</code>, <code>"invalid"</code>, <code>"missing"</code>,
-<code>"unchecked"</code>), <code>loaded_from</code> (the file's provenance block as a
-list, or <code>NULL</code>; its <code>verified</code> is the same four-way verdict on the
+<code>fingerprint</code> (one of <code>"valid"</code>, <code>"invalid"</code>, <code>"missing"</code>),
+<code>loaded_from</code> (the file's provenance block as a
+list, or <code>NULL</code>; its <code>verified</code> is the verdict on the
 file the page was restored from, absent in files from before learnr2
 recorded it), <code>screenshots</code> and <code>recordings</code> (how many answers
 are pasted images and voice recordings). Also prints a summary.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>SHA-256 comes from <code><a href="https://rdrr.io/r/tools/sha256sum.html" class="external-link">tools::sha256sum()</a></code>, available from R 4.5.0; on an
-older R the fingerprint is reported as <code>"unchecked"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
