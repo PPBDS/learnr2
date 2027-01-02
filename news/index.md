@@ -1,6 +1,6 @@
 # Changelog
 
-## learnr2 (development version)
+## learnr2 0.2.2
 
 - [`prerender_tutorials()`](https://ppbds.github.io/learnr2/reference/prerender_tutorials.md)
   gains `workers`, the number of tutorials to render at once, each in
